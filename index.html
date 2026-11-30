@@ -101,8 +101,9 @@ footer{text-align:center;font-size:12px;color:#8aa0b6;padding:10px 18px}
     </div>
     <div class="card"><h2>היומן של היום</h2><ul class="log" id="log"></ul>
       <p class="note">כדי לעדכן, פשוט שולחים לי כמה שתיתם ואני שומר. האתר מתעדכן תוך דקה בערך.</p></div>
+    <div class="card"><h2>🍽️ ארוחות היום</h2><div id="meals"></div></div>
     <div class="card"><h2>היום במספרים</h2>
-      <div class="stats" style="margin-top:8px"><div class="stat"><b id="pre">0</b><small>כוסות לפני אכילה היום</small></div><div class="stat"><b id="glasses">0</b><small>כוסות (250 מ"ל) היום</small></div></div>
+      <div class="stats" style="margin-top:8px"><div class="stat"><b id="pre">0</b><small>כוסות לפני אכילה היום</small></div><div class="stat"><b id="glasses">0</b><small id="glassLbl">כוסות היום</small></div></div>
     </div>
   </section>
 
@@ -120,11 +121,15 @@ footer{text-align:center;font-size:12px;color:#8aa0b6;padding:10px 18px}
 
   <section class="tab" id="t-wo">
     <div class="card"><h2>🏃 אימונים</h2><div id="woList"></div></div>
+    <div class="card"><h2>קלוריות לאימון</h2><div id="woCal"></div><p class="note">הערכה אמצעית, כולל אימון כוח. הקו הדק הוא הטווח.</p></div>
+    <div class="card"><h2>דקות לאימון</h2><div id="woMin"></div></div>
+    <div class="card"><h2>ריצה: מרחק וקצב</h2><div id="woRun"></div></div>
+    <div class="card"><h2>סיכום שבועי</h2><div id="woWeek"></div></div>
     <div class="card"><h2>איך מחושבות הקלוריות</h2><ul class="rules" style="margin:0;padding-inline-start:18px;font-size:14px">
       <li>קלוריות = MET × משקל בק"ג × שעות. ערכי ה-MET מהקומפנדיום של פעילות גופנית (2024), לפי מהירות על הליכון ללא שיפוע.</li>
       <li>משקל לחישוב: 96 ק"ג.</li>
       <li>זה כל הקלוריות בזמן האימון, כולל מה שהגוף שורף גם במנוחה. זו הערכה בלבד, בערך פלוס מינוס 20 אחוז.</li>
-      <li>אימון כוח לא נכלל בחישוב כי לא ידוע כמה זמן נמשך.</li></ul></div>
+      <li>אימון כוח: 40 עד 45 דקות לפי הדיווח, MET של 3.5 (אימון התנגדות עם כמה תרגילים) עד 5.0 (כולל סקוואט ודדליפט). בפעם ראשונה בחדר כושר יש הרבה מנוחה בין סטים, אז ייתכן שהאמת קרובה לצד התחתון של הטווח.</li></ul></div>
   </section>
 
   <section class="tab" id="t-tro">
@@ -193,7 +198,7 @@ function render(){
   $('wk').textContent=Math.floor(c.keys.length>0?(c.keys.length-1)/7:0)+1;
   $('todayMl').textContent=fmt(c.tm);
   const gl=Math.floor(c.tm/D.config.glassMl);
-  $('glasses').textContent=gl;
+  $('glasses').textContent=gl;$('glassLbl').textContent='כוסות ('+D.config.glassMl+' מ"ל) היום';
   $('pre').textContent=Math.floor(dayPre(c.t)/D.config.glassMl);
   $('todayBar').style.width=Math.min(100,c.tm/g*100)+'%';
   const left=Math.max(0,g-c.tm);
@@ -235,11 +240,14 @@ function render(){
     $('wlog').innerHTML=WT.slice().reverse().map(w=>`<li><span>${heDay(w.date)} ${w.note||''}</span><b>${w.kg} ק"ג</b></li>`).join('')}
   const lm=localStorage.getItem('lastMl_'+c.t);if(lm!==null&&c.tm>+lm){setTimeout(chant,300)}localStorage.setItem('lastMl_'+c.t,c.tm);
   const WO=(D.workouts||[]).slice().sort((a,b)=>a.date<b.date?1:-1);
-  $('woList').innerHTML=WO.length?WO.map(w=>{let lo=0,hi=0,mn=0;
-    const rows=w.items.map(it=>{if(it.met&&it.min){const a=Math.round(it.met[0]*w.kg*it.min/60),b=Math.round(it.met[1]*w.kg*it.min/60);lo+=a;hi+=b;mn+=it.min;
-      return `<li><span>${it.name}: ${it.min} דקות, ${it.detail}</span><b>${a} עד ${b} קק"ל</b></li>`}
-      return `<li><span>${it.name}: ${it.detail}${it.min?'':' (משך לא ידוע)'}</span><b>לא נכלל</b></li>`}).join('');
-    return `<h3 style="margin:6px 0">${heDay(w.date)}</h3><ul class="log">${rows}</ul><div class="stats" style="margin:10px 0 16px"><div class="stat"><b>${Math.round((lo+hi)/2)}</b><small>קק"ל, הערכה אמצעית</small></div><div class="stat"><b>${lo} עד ${hi}</b><small>טווח קק"ל</small></div><div class="stat"><b>${mn}</b><small>דקות קרדיו</small></div></div>`}).join(''):'<p class="note">עוד לא נרשמו אימונים.</p>';
+  $('woList').innerHTML=WO.length?WO.map(w=>{const S=sessionStats(w);
+    const rows=w.items.map(it=>{if(it.met&&it.min){const m=mr(it),a=Math.round(it.met[0]*w.kg*m[0]/60),b=Math.round(it.met[1]*w.kg*m[1]/60);
+      return `<li><span>${it.name}: ${m[0]==m[1]?m[0]:m[0]+' עד '+m[1]} דקות, ${it.detail}</span><b>${a} עד ${b} קק"ל</b></li>`}
+      return `<li><span>${it.name}: ${it.detail}</span><b>לא נכלל</b></li>`}).join('');
+    return `<h3 style="margin:6px 0">${heDay(w.date)}</h3><ul class="log">${rows}</ul><div class="stats" style="margin:10px 0 16px"><div class="stat"><b>${S.mid}</b><small>קק"ל, הערכה אמצעית</small></div><div class="stat"><b>${S.lo} עד ${S.hi}</b><small>טווח קק"ל</small></div><div class="stat"><b>${S.mn}</b><small>דקות (אמצעי)</small></div></div>`}).join(''):'<p class="note">עוד לא נרשמו אימונים.</p>';
+  renderWorkoutCharts(D.workouts||[]);
+  const ML=(D.meals||[]).filter(m=>m.date===c.t);
+  $('meals').innerHTML=ML.length?ML.map(m=>`<div style="margin-bottom:8px"><b>${m.name||''}${m.time?' '+m.time:''}</b><ul class="log">${m.items.map(i=>`<li><span>${i}</span></li>`).join('')}</ul>${m.note?`<div class="note">${m.note}</div>`:''}</div>`).join(''):'<p class="note">עוד לא נרשמה ארוחה היום.</p>';
   // celebrate once
   const got=tl.filter(t=>t.got).map(t=>t.name),seen=JSON.parse(localStorage.getItem('seenTro')||'null');
   if(seen===null){localStorage.setItem('seenTro',JSON.stringify(got))}
@@ -250,6 +258,30 @@ const CH=['מיקי','מיקי','מיקי','מיקי','מאוס!'];
 function chant(){const el=$('chant');if(el.dataset.busy)return;el.dataset.busy=1;el.innerHTML='';
   CH.forEach((w,i)=>setTimeout(()=>{el.innerHTML='<span>'+w+'</span>';if(i==CH.length-1){confetti();setTimeout(()=>{el.innerHTML='';delete el.dataset.busy},900)}},i*420))}
 document.querySelector('.bottle').onclick=chant;
+
+const mr=it=>Array.isArray(it.min)?it.min:[it.min,it.min];
+function barChart(el,pts,unit,color){if(!pts.length){el.innerHTML='<p class="note">עוד אין נתונים.</p>';return}
+  const w=Math.max(300,pts.length*70),h=170,mx=Math.max(...pts.map(p=>p.hi||p.v))*1.15||1,bw=Math.min(44,(w/pts.length)-14),y=v=>h-v/mx*h+10;
+  let sv=`<div style="overflow-x:auto"><svg width="${w}" height="${h+50}" viewBox="0 0 ${w} ${h+50}" direction="ltr">`;
+  pts.forEach((p,i)=>{const cx=(i+.5)*w/pts.length,bh=p.v/mx*h;
+    sv+=`<rect x="${cx-bw/2}" y="${y(p.v)}" width="${bw}" height="${bh}" rx="8" fill="${color}"/>`;
+    if(p.lo!=null&&p.hi!=null)sv+=`<line x1="${cx}" x2="${cx}" y1="${y(p.lo)}" y2="${y(p.hi)}" stroke="#16324f" stroke-width="2"/><line x1="${cx-6}" x2="${cx+6}" y1="${y(p.hi)}" y2="${y(p.hi)}" stroke="#16324f" stroke-width="2"/><line x1="${cx-6}" x2="${cx+6}" y1="${y(p.lo)}" y2="${y(p.lo)}" stroke="#16324f" stroke-width="2"/>`;
+    sv+=`<text x="${cx}" y="${y(p.hi||p.v)-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#16324f">${p.v}</text><text x="${cx}" y="${h+30}" text-anchor="middle" font-size="11" fill="#5f7a95">${p.label}</text>`});
+  el.innerHTML=sv+'</svg></div>'+(pts.length==1?'<p class="note">יש אימון אחד. הגרף יתמלא ככל שיתווספו אימונים.</p>':'')+'<p class="note" style="margin:0">'+unit+'</p>'}
+function sessionStats(w){let lo=0,hi=0,mn=0,km=0,hasKm=false;w.items.forEach(it=>{if(it.met&&it.min){const m=mr(it);lo+=it.met[0]*w.kg*m[0]/60;hi+=it.met[1]*w.kg*m[1]/60;mn+=(m[0]+m[1])/2}if(it.km){km+=it.km;hasKm=true}});
+  return{lo:Math.round(lo),hi:Math.round(hi),mid:Math.round((lo+hi)/2),mn:Math.round(mn),km,hasKm,strength:w.items.some(i=>i.type==='strength')}}
+function weekStart(k){const d=new Date(k+'T12:00:00');d.setDate(d.getDate()-d.getDay());return new Intl.DateTimeFormat('en-CA').format(d)}
+function renderWorkoutCharts(WO){const asc=WO.slice().sort((a,b)=>a.date<b.date?-1:1),st=asc.map(w=>({w,s:sessionStats(w)}));
+  barChart($('woCal'),st.filter(x=>x.s.mid>0).map(x=>({label:heDay(x.w.date),v:x.s.mid,lo:x.s.lo,hi:x.s.hi})),'קק"ל','#ff8a65');
+  barChart($('woMin'),st.filter(x=>x.s.mn>0).map(x=>({label:heDay(x.w.date),v:x.s.mn})),'דקות','#29b6f6');
+  const runs=[];asc.forEach(w=>w.items.forEach(it=>{if(it.km&&it.min&&it.type==='cardio'&&!Array.isArray(it.min))runs.push({label:heDay(w.date),km:it.km,min:it.min})}));
+  $('woRun').innerHTML=runs.length?'':'<p class="note">מרחק וקצב עוד לא נרשמו. כשיהיה מרחק אצל אימון ריצה, יופיעו כאן גרף מרחק וקצב (דקות לק"מ).</p>';
+  if(runs.length){const a=document.createElement('div'),b=document.createElement('div');$('woRun').append(a,b);
+    barChart(a,runs.map(r=>({label:r.label,v:+r.km.toFixed(2)})),'ק"מ','#66bb6a');barChart(b,runs.map(r=>({label:r.label,v:+(r.min/r.km).toFixed(1)})),'קצב: דקות לק"מ (נמוך יותר = מהיר יותר)','#ab47bc')}
+  const wk={};st.forEach(x=>{const k=weekStart(x.w.date);(wk[k]=wk[k]||{n:0,mn:0,kcal:0,str:0});wk[k].n++;wk[k].mn+=x.s.mn;wk[k].kcal+=x.s.mid;wk[k].str+=x.s.strength?1:0});
+  const keys=Object.keys(wk).sort();
+  $('woWeek').innerHTML=keys.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:14px"><tr style="color:#5f7a95"><th>שבוע מתחיל</th><th>אימונים</th><th>דקות</th><th>קק"ל</th><th>אימוני כוח</th></tr>${keys.map(k=>`<tr style="border-top:1px dashed #d3e6f7"><td style="padding:8px 2px">${heDay(k)}</td><td>${wk[k].n}</td><td>${wk[k].mn}</td><td>${wk[k].kcal}</td><td>${wk[k].str}</td></tr>`).join('')}</table></div><p class="note">שבוע מיום ראשון עד שבת.</p>`:'<p class="note">עוד אין נתונים.</p>';
+}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}
 function confetti(){const cv=$('conf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
   const P=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,r:4+Math.random()*6,c:['#1e88e5','#ffb300','#ec407a','#43a047','#00bcd4'][Math.random()*5|0],vy:2+Math.random()*4,vx:-2+Math.random()*4}));
