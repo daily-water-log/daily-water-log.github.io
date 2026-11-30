@@ -123,7 +123,7 @@ footer{text-align:center;font-size:12px;color:#8aa0b6;padding:10px 18px}
     <div class="card"><h2>🏃 אימונים</h2><div id="woList"></div></div>
     <div class="card"><h2>קלוריות לאימון</h2><div id="woCal"></div><p class="note">הערכה אמצעית, כולל אימון כוח. הקו הדק הוא הטווח.</p></div>
     <div class="card"><h2>דקות לאימון</h2><div id="woMin"></div></div>
-    <div class="card"><h2>ריצה: מרחק וקצב</h2><div id="woRun"></div></div>
+    <div class="card"><h2>מרחק לאימון (ריצה והליכה)</h2><div id="woRun"></div></div>
     <div class="card"><h2>סיכום שבועי</h2><div id="woWeek"></div></div>
     <div class="card"><h2>איך מחושבות הקלוריות</h2><ul class="rules" style="margin:0;padding-inline-start:18px;font-size:14px">
       <li>קלוריות = MET × משקל בק"ג × שעות. ערכי ה-MET מהקומפנדיום של פעילות גופנית (2024), לפי מהירות על הליכון ללא שיפוע.</li>
@@ -274,10 +274,9 @@ function weekStart(k){const d=new Date(k+'T12:00:00');d.setDate(d.getDate()-d.ge
 function renderWorkoutCharts(WO){const asc=WO.slice().sort((a,b)=>a.date<b.date?-1:1),st=asc.map(w=>({w,s:sessionStats(w)}));
   barChart($('woCal'),st.filter(x=>x.s.mid>0).map(x=>({label:heDay(x.w.date),v:x.s.mid,lo:x.s.lo,hi:x.s.hi})),'קק"ל','#ff8a65');
   barChart($('woMin'),st.filter(x=>x.s.mn>0).map(x=>({label:heDay(x.w.date),v:x.s.mn})),'דקות','#29b6f6');
-  const runs=[];asc.forEach(w=>w.items.forEach(it=>{if(it.km&&it.min&&it.type==='cardio'&&!Array.isArray(it.min))runs.push({label:heDay(w.date),km:it.km,min:it.min})}));
-  $('woRun').innerHTML=runs.length?'':'<p class="note">מרחק וקצב עוד לא נרשמו. כשיהיה מרחק אצל אימון ריצה, יופיעו כאן גרף מרחק וקצב (דקות לק"מ).</p>';
-  if(runs.length){const a=document.createElement('div'),b=document.createElement('div');$('woRun').append(a,b);
-    barChart(a,runs.map(r=>({label:r.label,v:+r.km.toFixed(2)})),'ק"מ','#66bb6a');barChart(b,runs.map(r=>({label:r.label,v:+(r.min/r.km).toFixed(1)})),'קצב: דקות לק"מ (נמוך יותר = מהיר יותר)','#ab47bc')}
+  const ds=asc.filter(w=>Array.isArray(w.distanceKm)).map(w=>({label:heDay(w.date),v:+((w.distanceKm[0]+w.distanceKm[1])/2).toFixed(1),lo:w.distanceKm[0],hi:w.distanceKm[1]}));
+  if(ds.length){$('woRun').innerHTML='<div id="woRunC"></div><p class="note">הערכה לפי הזיכרון: ריצה והליכה יחד, לא מפוצל. הקו הדק הוא הטווח.</p>';barChart($('woRunC'),ds,'ק"מ (עמודה = אמצע הטווח)','#66bb6a')}
+  else $('woRun').innerHTML='<p class="note">מרחק עוד לא נרשם.</p>';
   const wk={};st.forEach(x=>{const k=weekStart(x.w.date);(wk[k]=wk[k]||{n:0,mn:0,kcal:0,str:0});wk[k].n++;wk[k].mn+=x.s.mn;wk[k].kcal+=x.s.mid;wk[k].str+=x.s.strength?1:0});
   const keys=Object.keys(wk).sort();
   $('woWeek').innerHTML=keys.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:14px"><tr style="color:#5f7a95"><th>שבוע מתחיל</th><th>אימונים</th><th>דקות</th><th>קק"ל</th><th>אימוני כוח</th></tr>${keys.map(k=>`<tr style="border-top:1px dashed #d3e6f7"><td style="padding:8px 2px">${heDay(k)}</td><td>${wk[k].n}</td><td>${wk[k].mn}</td><td>${wk[k].kcal}</td><td>${wk[k].str}</td></tr>`).join('')}</table></div><p class="note">שבוע מיום ראשון עד שבת.</p>`:'<p class="note">עוד אין נתונים.</p>';
