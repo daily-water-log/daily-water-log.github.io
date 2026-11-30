@@ -18,6 +18,9 @@ header .bub{position:absolute;border-radius:50%;background:rgba(255,255,255,.18)
 @keyframes rise{from{transform:translateY(120px)}to{transform:translateY(-200px)}}
 main{max-width:640px;margin:-24px auto 0;padding:0 14px;position:relative}
 .tab{display:none}.tab.on{display:block;animation:fade .3s}
+.tab.on.sl{animation:slL .3s ease-out}.tab.on.sr{animation:slR .3s ease-out}
+@keyframes slL{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slR{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
 .card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 6px 20px rgba(30,136,229,.12)}
 .card h2{margin:0 0 10px;font-size:18px;font-weight:800}
@@ -249,7 +252,19 @@ function toast(m){const d=document.createElement('div');d.className='toast';d.te
 function confetti(){const cv=$('conf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
   const P=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,r:4+Math.random()*6,c:['#1e88e5','#ffb300','#ec407a','#43a047','#00bcd4'][Math.random()*5|0],vy:2+Math.random()*4,vx:-2+Math.random()*4}));
   let n=0;(function f(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r*1.6)});if(++n<180)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('t-'+b.dataset.t).classList.add('on');scrollTo(0,0)});
+const ORDER=['today','prog','w','tro','game'];let curTab='today';
+function goTab(name,dir){if(name===curTab)return;const next=$('t-'+name);
+  document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on','sl','sr'));
+  document.querySelector('nav button[data-t='+name+']').classList.add('on');
+  if(dir<0)next.classList.add('sl');else if(dir>0)next.classList.add('sr');
+  next.classList.add('on');curTab=name;scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{const n=b.dataset.t;goTab(n,ORDER.indexOf(n)>ORDER.indexOf(curTab)?1:-1)});
+let sx=0,sy=0,sOk=false;
+function noSwipe(t){if(!t||!t.closest)return false;if(t.closest('#cv,input,textarea'))return true;const sc=t.closest('[style*="overflow-x"]');return !!(sc&&sc.scrollWidth>sc.clientWidth+2)}
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1||G||noSwipe(e.target)){sOk=false;return}sOk=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(!sOk||G)return;sOk=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*0.6)return;
+  const i=ORDER.indexOf(curTab),n=dx<0?i+1:i-1;if(n<0||n>=ORDER.length)return;goTab(ORDER[n],dx<0?1:-1)},{passive:true});
 // game
 const cv=$('cv'),cx=cv.getContext('2d');let G=null;
 function drawIdle(){cx.clearRect(0,0,360,480);cx.font='64px serif';cx.textAlign='center';cx.fillText('🪣',180,300);cx.font='bold 20px Open Sans';cx.fillStyle='#0d47a1';cx.fillText('לחצו על "שחק"',180,200)}
