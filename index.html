@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>מעקב מים - מלכי ויונתן</title>
+<title>מעקב המים של מלאכי</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -72,7 +72,7 @@ footer{text-align:center;font-size:12px;color:#8aa0b6;padding:10px 18px}
   <i class="bub" style="width:60px;height:60px;right:10%;top:60px"></i>
   <i class="bub" style="width:30px;height:30px;right:70%;top:90px;animation-delay:-3s"></i>
   <i class="bub" style="width:44px;height:44px;right:40%;top:70px;animation-delay:-6s"></i>
-  <h1>💧 מעקב המים של מלכי ויונתן</h1>
+  <h1>💧 מעקב המים של מלאכי</h1>
   <p>שבוע <span id="wk">1</span> · שותים, צוברים גביעים, שוברים שיאים</p>
 </header>
 <main>
@@ -109,6 +109,12 @@ footer{text-align:center;font-size:12px;color:#8aa0b6;padding:10px 18px}
     <div class="card"><h2>רמה</h2><div class="level"><div class="ic" id="lvIc">💧</div><div style="flex:1"><b id="lvName"></b><div class="bar"><i id="lvBar" style="width:0"></i></div><div class="note" id="lvNote"></div></div></div></div>
   </section>
 
+  <section class="tab" id="t-w">
+    <div class="card"><h2>⚖️ משקל</h2><div class="stats" id="wstats"></div></div>
+    <div class="card"><h2>גרף משקל</h2><div id="wchart"></div><p class="note">שקילות חדשות יתווספו כאן כשאעדכן.</p></div>
+    <div class="card"><h2>שקילות</h2><ul class="log" id="wlog"></ul></div>
+  </section>
+
   <section class="tab" id="t-tro">
     <div class="card"><h2>🏆 גביעים</h2><p class="note" id="troCount"></p><div class="trophies" id="trophies"></div></div>
   </section>
@@ -123,10 +129,11 @@ footer{text-align:center;font-size:12px;color:#8aa0b6;padding:10px 18px}
     </div>
   </section>
 </main>
-<footer>מעקב אישי של מלכי ויונתן. האתר לא כולל תכנים מקוריים מחומרי התוכנית.</footer>
+<footer>מעקב אישי של מלאכי. האתר לא כולל תכנים מקוריים מחומרי התוכנית.</footer>
 <nav>
   <button class="on" data-t="today"><span>💧</span>היום</button>
   <button data-t="prog"><span>📈</span>התקדמות</button>
+  <button data-t="w"><span>⚖️</span>משקל</button>
   <button data-t="tro"><span>🏆</span>גביעים</button>
   <button data-t="game"><span>🎮</span>משחק</button>
 </nav>
@@ -214,6 +221,15 @@ function render(){
   const tl=trophyList(c);
   $('troCount').textContent=tl.filter(t=>t.got).length+' מתוך '+tl.length;
   $('trophies').innerHTML=tl.map(t=>`<div class="tr ${t.got?'got':''}"><div class="ic">${t.ic}</div><b>${t.name}</b><small>${t.desc}</small></div>`).join('');
+  const WT=(D.weights||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+  if(WT.length){const f=WT[0],l=WT[WT.length-1],mn=Math.min(...WT.map(w=>w.kg)),d=+(l.kg-f.kg).toFixed(1);
+    $('wstats').innerHTML=[[f.kg+' ק"ג','משקל התחלה'],[l.kg+' ק"ג','משקל אחרון'],[(d>0?'+':'')+d+' ק"ג','שינוי מההתחלה'],[mn+' ק"ג','המשקל הכי נמוך']].map(x=>`<div class="stat"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');
+    const lo=Math.floor(mn-2),hi=Math.ceil(Math.max(...WT.map(w=>w.kg))+2),w2=Math.max(320,WT.length*70),h2=180,px=i=>WT.length==1?w2/2:30+i*(w2-60)/(WT.length-1),py=k=>h2-(k-lo)/(hi-lo)*h2+10;
+    let sv=`<div style="overflow-x:auto"><svg width="${w2}" height="${h2+50}" viewBox="0 0 ${w2} ${h2+50}" direction="ltr">`;
+    sv+=`<polyline fill="none" stroke="#1e88e5" stroke-width="3" points="${WT.map((w,i)=>px(i)+','+py(w.kg)).join(' ')}"/>`;
+    WT.forEach((w,i)=>{sv+=`<circle cx="${px(i)}" cy="${py(w.kg)}" r="6" fill="#ffb300" stroke="#fff" stroke-width="2"/><text x="${px(i)}" y="${py(w.kg)-12}" text-anchor="middle" font-size="12" font-weight="700" fill="#16324f">${w.kg}</text><text x="${px(i)}" y="${h2+35}" text-anchor="middle" font-size="11" fill="#5f7a95">${heDay(w.date)}</text>`});
+    $('wchart').innerHTML=sv+'</svg></div>';
+    $('wlog').innerHTML=WT.slice().reverse().map(w=>`<li><span>${heDay(w.date)} ${w.note||''}</span><b>${w.kg} ק"ג</b></li>`).join('')}
   // game tokens
   const used=+(localStorage.getItem('used_'+c.t)||0);
   const tok=Math.max(0,gl-used);$('tokens').textContent=tok;$('play').disabled=tok<1;
