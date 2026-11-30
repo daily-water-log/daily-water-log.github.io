@@ -59,6 +59,10 @@ canvas{width:100%;border-radius:18px;background:linear-gradient(#b3e5fc,#e1f5fe)
 .rules li{margin-bottom:6px}
 #conf{position:fixed;inset:0;pointer-events:none;z-index:20}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fff;border-radius:16px;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:800;z-index:30}
+#chant{position:fixed;top:38%;left:0;right:0;text-align:center;z-index:25;pointer-events:none;font-weight:800;font-size:56px;color:#fff;text-shadow:0 4px 0 #0d47a1,0 8px 20px rgba(0,0,0,.35)}
+#chant span{display:inline-block;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3) rotate(-12deg);opacity:0}60%{transform:scale(1.25) rotate(4deg);opacity:1}100%{transform:scale(1)}}
+.bottle{cursor:pointer}
 footer{text-align:center;font-size:12px;color:#8aa0b6;padding:10px 18px}
 .err{color:#c62828;font-weight:700;text-align:center}
 </style>
@@ -85,6 +89,7 @@ footer{text-align:center;font-size:12px;color:#8aa0b6;padding:10px 18px}
         <path d="M55 10h40v28c0 12 30 22 30 50v128c0 12-8 20-20 20H45c-12 0-20-8-20-20V88c0-28 30-38 30-50z" fill="none" stroke="#0d47a1" stroke-width="4"/>
         <rect x="58" y="0" width="34" height="12" rx="4" fill="#0d47a1"/>
       </svg></div>
+      <div class="note">לחצו על הבקבוק 😉</div>
       <div class="big"><span id="todayMl">0</span> <small style="font-size:18px">מ"ל</small></div>
       <div class="sub" id="todaySub"></div>
       <div class="bar"><i id="todayBar" style="width:0"></i></div>
@@ -110,7 +115,7 @@ footer{text-align:center;font-size:12px;color:#8aa0b6;padding:10px 18px}
 
   <section class="tab" id="t-game">
     <div class="card"><h2>🎮 תופסים טיפות</h2>
-      <p class="note">כל כוס (250 מ"ל) ששותים נותנת משחק אחד. גוררים את הדלי ותופסים כמה שיותר טיפות, ומתחמקים מהלבות האדומות.</p>
+      <p class="note">כל כוס (250 מ"ל) ששותים נותנת משחק אחד. גוררים את הדלי ותופסים כמה שיותר טיפות, ומתחמקים מהלבות. כל טיפה שתופסים אומרת מילה בשיר: מיקי, מיקי, מיקי, מיקי, מאוס! ובמאוס מקבלים בונוס של 2 נקודות.</p>
       <div class="stats" style="margin-bottom:10px"><div class="stat"><b id="tokens">0</b><small>משחקים זמינים</small></div><div class="stat"><b id="best">0</b><small>השיא שלי במשחק</small></div></div>
       <canvas id="cv" width="360" height="480"></canvas>
       <div style="text-align:center;margin-top:10px"><button class="btn" id="play">שחק</button></div>
@@ -125,6 +130,7 @@ footer{text-align:center;font-size:12px;color:#8aa0b6;padding:10px 18px}
   <button data-t="tro"><span>🏆</span>גביעים</button>
   <button data-t="game"><span>🎮</span>משחק</button>
 </nav>
+<div id="chant"></div>
 <canvas id="conf"></canvas>
 <script>
 const $=id=>document.getElementById(id);
@@ -162,7 +168,7 @@ function trophyList(c){
    ['🥛','1 ליטר','יום עם ליטר לפחות',c.best.ml>=1000],
    ['🎯','היעד היומי','מגיעים ל-'+fmt(D2.goalMl)+' מ"ל ביום',c.goalDays>0],
    ['🥇','יעד הבונוס','מגיעים ל-'+fmt(D2.stretchMl)+' מ"ל ביום',c.best.ml>=D2.stretchMl],
-   ['🐳','הליוויתן','4 ליטר ביום (התקרה של השבוע)',c.best.ml>=D2.maxMl],
+   ['🐳','הליוויתן','4 ליטר ביום',c.best.ml>=D2.maxMl],
    ['🔥','3 ימים ברצף','יעד יומי שלושה ימים רצופים',c.bestStreak>=3],
    ['🌊','שבוע מלא','יעד יומי שבעה ימים רצופים',c.bestStreak>=7],
    ['🚰','לפני שאוכלים','2 כוסות לפני אכילה ביום אחד',preDay],
@@ -212,12 +218,17 @@ function render(){
   const used=+(localStorage.getItem('used_'+c.t)||0);
   const tok=Math.max(0,gl-used);$('tokens').textContent=tok;$('play').disabled=tok<1;
   $('best').textContent=localStorage.getItem('gbest')||0;
+  const lm=localStorage.getItem('lastMl_'+c.t);if(lm!==null&&c.tm>+lm){setTimeout(chant,300)}localStorage.setItem('lastMl_'+c.t,c.tm);
   // celebrate once
   const got=tl.filter(t=>t.got).map(t=>t.name),seen=JSON.parse(localStorage.getItem('seenTro')||'null');
   if(seen===null){localStorage.setItem('seenTro',JSON.stringify(got))}
   else{const nw=got.filter(n=>!seen.includes(n));if(nw.length){toast('🏆 גביע חדש: '+nw.join(', '));confetti();localStorage.setItem('seenTro',JSON.stringify(got))}}
   if(c.tm>=g&&localStorage.getItem('cel_'+c.t)!=='1'){localStorage.setItem('cel_'+c.t,'1');toast('🎉 היעד היומי הושג!');confetti()}
 }
+const CH=['מיקי','מיקי','מיקי','מיקי','מאוס!'];
+function chant(){const el=$('chant');if(el.dataset.busy)return;el.dataset.busy=1;el.innerHTML='';
+  CH.forEach((w,i)=>setTimeout(()=>{el.innerHTML='<span>'+w+'</span>';if(i==CH.length-1){confetti();setTimeout(()=>{el.innerHTML='';delete el.dataset.busy},900)}},i*420))}
+document.querySelector('.bottle').onclick=chant;
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}
 function confetti(){const cv=$('conf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
   const P=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,r:4+Math.random()*6,c:['#1e88e5','#ffb300','#ec407a','#43a047','#00bcd4'][Math.random()*5|0],vy:2+Math.random()*4,vx:-2+Math.random()*4}));
@@ -228,14 +239,15 @@ const cv=$('cv'),cx=cv.getContext('2d');let G=null;
 function drawIdle(){cx.clearRect(0,0,360,480);cx.font='64px serif';cx.textAlign='center';cx.fillText('🪣',180,300);cx.font='bold 20px Open Sans';cx.fillStyle='#0d47a1';cx.fillText('לחצו על "שחק"',180,200)}
 drawIdle();
 $('play').onclick=()=>{const t=todayKey();localStorage.setItem('used_'+t,(+(localStorage.getItem('used_'+t)||0)+1));render();startGame()};
-function startGame(){G={x:180,score:0,lives:3,items:[],t:0,over:false};$('play').disabled=true;loop()}
+function startGame(){G={x:180,score:0,lives:3,items:[],t:0,over:false,pops:[],ch:0};$('play').disabled=true;loop()}
 function mv(e){if(!G)return;const r=cv.getBoundingClientRect(),p=(e.touches?e.touches[0]:e);G.x=Math.max(30,Math.min(330,(p.clientX-r.left)/r.width*360));e.preventDefault()}
 cv.addEventListener('mousemove',mv);cv.addEventListener('touchmove',mv,{passive:false});cv.addEventListener('touchstart',mv,{passive:false});
 function loop(){if(!G)return;cx.clearRect(0,0,360,480);G.t++;
   if(G.t%Math.max(14,40-Math.floor(G.score/5))===0)G.items.push({x:20+Math.random()*320,y:-20,bad:Math.random()<.22,v:2.2+Math.min(4,G.score/25)+Math.random()});
   cx.textAlign='center';cx.font='30px serif';
   G.items.forEach(i=>{i.y+=i.v;cx.fillText(i.bad?'🔥':'💧',i.x,i.y)});
-  G.items=G.items.filter(i=>{if(i.y>430&&i.y<470&&Math.abs(i.x-G.x)<36){if(i.bad)G.lives--;else G.score++;return false}if(i.y>490){return false}return true});
+  G.items=G.items.filter(i=>{if(i.y>430&&i.y<470&&Math.abs(i.x-G.x)<36){if(i.bad)G.lives--;else{G.score++;G.ch=(G.ch||0)+1;const w=CH[(G.ch-1)%5];G.pops.push({t:w,x:i.x,y:410,a:40});if(G.ch%5==0)G.score+=2}return false}if(i.y>490){return false}return true});
+  cx.font='bold 22px Open Sans';cx.textAlign='center';G.pops=G.pops.filter(p=>{p.y-=1.5;p.a--;cx.fillStyle='#d81b60';cx.fillText(p.t,p.x,p.y);return p.a>0});
   cx.font='56px serif';cx.fillText('🪣',G.x,470);
   cx.font='bold 18px Open Sans';cx.fillStyle='#0d47a1';cx.textAlign='left';cx.fillText('ניקוד '+G.score,10,26);cx.textAlign='right';cx.fillText('❤️'.repeat(Math.max(0,G.lives)),350,26);
   if(G.lives<=0){const b=+(localStorage.getItem('gbest')||0);let msg='נגמר! ניקוד: '+G.score;if(G.score>b){localStorage.setItem('gbest',G.score);msg+=' - שיא חדש! 🏆';confetti()}$('gscore').textContent=msg;G=null;render();return}
