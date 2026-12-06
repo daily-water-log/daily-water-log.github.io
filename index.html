@@ -106,6 +106,7 @@ table.t tr.row:active{background:var(--sky)}
       <div class="legend"><span><i style="background:#ffb74d"></i>אכילה</span><span><i style="background:#66bb6a"></i>שריפה באימונים (הערכה)</span></div>
       <div id="calChart"></div><div id="calNote"></div></div>
     <div class="card"><h2>מים ליום</h2><div id="waterChart"></div><p class="note">הקו הכחול הוא היעד היומי והקו הזהוב יעד הבונוס. לחיצה על עמודה פותחת את היום.</p></div>
+    <div class="card" id="habCard" style="display:none"><h2>🥗 הרגלי שבוע 2</h2><div id="habChart"></div><div id="habNote"></div></div>
     <div class="card"><h2>כל הימים</h2><div id="allDays"></div><p class="note">לחיצה על שורה פותחת את היום.</p></div>
   </section>
 
@@ -210,9 +211,33 @@ function renderOverview(c){
   const infos=c.keys.map(dayInfo),anyIn=infos.some(d=>d.kin!=null),anyBurn=infos.some(d=>d.burn);
   groupChart($('calChart'),infos.map(d=>({k:d.k,a:d.kin,b:d.burn})));
   $('calNote').innerHTML=(anyIn?'':'<div class="hint">קלוריות אכילה עדיין לא נרשמו, אז אין עמודות כתומות. הן יתמלאו כשתתחיל לעקוב אחרי אוכל (בשבוע הבא). אני לא מנחש קלוריות של ארוחות.</div>')+(anyBurn?'<p class="note">שריפה: הערכה אמצעית של האימונים, הקו הדק הוא הטווח. גרף עם עמודה אחת בכל יום. לחיצה על עמודה פותחת את היום.</p>':'');
-  waterChart($('waterChart'),c.keys);
+  waterChart($('waterChart'),c.keys);renderHabits(c);
   $('allDays').innerHTML=`<table class="t"><tr><th>יום</th><th>מים</th><th>אכילה</th><th>שריפה</th><th>אימון</th></tr>${infos.slice().reverse().map(d=>`<tr class="row" data-k="${d.k}"><td>${heDay(d.k)}${d.k===c.t?'<span class="tag">היום</span>':''}</td><td>${fmt(d.ml)}</td><td class="${d.kin==null?'dim':''}">${d.kin==null?(d.meals.length?'ללא קק"ל':'-'):fmt(d.kin)}</td><td class="${d.burn?'':'dim'}">${d.burn?fmt(d.burn.mid):'-'}</td><td class="${d.min?'':'dim'}">${d.min?d.min+' דק\'':'-'}</td></tr>`).join('')}</table>`}
 
+/* ---------- habits (week 2) ---------- */
+function habOf(k){const h=((D.habits||{}).days||{})[k];return h||null}
+function habFrac(h){if(!h)return{v:null,p:null};return{v:typeof h.veg==='number'?h.veg/2:null,p:(typeof h.pre==='number'&&h.occasions>0)?h.pre/h.occasions:null}}
+function habChart(el,keys){
+  const H=(D.habits||{}),st=H.start;if(!st)return;const ks=keys.filter(k=>k>=st);
+  const w=Math.max(300,ks.length*64),h=150,bw=20,y=v=>h-v*h+24;
+  let sv=`<div style="overflow-x:auto" class="sc"><svg width="${w}" height="${h+54}" viewBox="0 0 ${w} ${h+54}" direction="ltr">`;
+  sv+=`<line x1="0" x2="${w}" y1="${y(1)}" y2="${y(1)}" stroke="#bfe0f7" stroke-dasharray="4 4"/>`;
+  ks.forEach((k,i)=>{const cx=(i+.5)*w/ks.length,d=habOf(k),f=habFrac(d);
+    if(f.v!=null)sv+=`<rect data-k="${k}" x="${cx-bw-2}" y="${y(f.v)}" width="${bw}" height="${Math.max(2,f.v*h)}" rx="6" fill="#66bb6a"/><text x="${cx-bw/2-2}" y="${y(f.v)-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#16324f">${d.veg}/2</text>`;
+    if(f.p!=null)sv+=`<rect data-k="${k}" x="${cx+2}" y="${y(f.p)}" width="${bw}" height="${Math.max(2,f.p*h)}" rx="6" fill="#4fc3f7"/><text x="${cx+bw/2+2}" y="${y(f.p)-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#16324f">${d.pre}/${d.occasions}</text>`;
+    if(f.v==null&&f.p==null)sv+=`<line x1="${cx-12}" x2="${cx+12}" y1="${h+24}" y2="${h+24}" stroke="#cfe0ef" stroke-width="3"/>`;
+    sv+=`<text x="${cx}" y="${h+46}" text-anchor="middle" font-size="11" fill="#5f7a95">${heDay(k)}</text>`});
+  el.innerHTML=sv+'</svg></div><p class="note" style="margin:6px 0 0"><span style="color:#43a047">■</span> ירקות מנקים בשתי הארוחות הגדולות (מתוך 2) &nbsp; <span style="color:#29b6f6">■</span> ארוחות שלפניהן שתיתי 2 כוסות מים</p>'}
+function renderHabits(c){
+  const card=$('habCard'),H=D.habits;if(!H||!H.start){card.style.display='none';return}
+  card.style.display='';const ks=c.keys.filter(k=>k>=H.start);
+  let vd=0,vt=0,pd=0,pt=0;ks.forEach(k=>{const h=habOf(k);if(!h)return;if(typeof h.veg==='number'){vd+=h.veg;vt+=2}if(typeof h.pre==='number'&&h.occasions>0){pd+=h.pre;pt+=h.occasions}});
+  habChart($('habChart'),c.keys);
+  $('habNote').innerHTML=(vt||pt)?`<div class="stats" style="margin-top:10px"><div class="stat"><b>${vt?vd+'/'+vt:'-'}</b><small>ארוחות עם ירקות מנקים</small></div><div class="stat"><b>${pt?pd+'/'+pt:'-'}</b><small>ארוחות עם 2 כוסות לפני</small></div></div>`:'<p class="note">עוד לא נרשם. הנתונים יתמלאו מהיום הראשון של שבוע 2.</p>'}
+function habDayHtml(k){
+  const H=D.habits;if(!H||!H.start||k<H.start)return '';const h=habOf(k);
+  const row=(l,v,t)=>`<li><span>${l}</span><b>${v==null?'<span class="dim">לא נרשם</span>':v+' מתוך '+t}</b></li>`;
+  return `<div class="card"><h2>🥗 הרגלי שבוע 2</h2><ul class="log">${row('ארוחות גדולות עם 50% ירקות מנקים (או שייק)',h&&typeof h.veg==='number'?h.veg:null,2)}${row('ארוחות שלפניהן שתיתי 2 כוסות מים',h&&typeof h.pre==='number'&&h.occasions>0?h.pre:null,h?h.occasions:0)}</ul>${h&&h.note?`<div class="note">${h.note}</div>`:''}</div>`}
 /* ---------- day view ---------- */
 function woRowsHtml(w){const S=sessionStats(w);
   const rows=w.items.map(it=>{if(it.met&&it.min){const m=mr(it),a=Math.round(it.met[0]*w.kg*m[0]/60),b=Math.round(it.met[1]*w.kg*m[1]/60);
@@ -227,7 +252,7 @@ function renderDay(c){
   const chips=[];const best=c.vals.reduce((a,v)=>v.ml>a?v.ml:a,0);
   if(d.ml>=s)chips.push(['🥇 יעד בונוס','gold']);else if(d.ml>=g)chips.push(['🎯 היעד היומי הושג','']);
   if(d.ml>0&&d.ml===best)chips.push(['👑 שיא מים','gold']);
-  const hasAny=d.ent.length||d.meals.length||d.wos.length;
+  const hasAny=d.ent.length||d.meals.length||d.wos.length||habOf(k);
   let h='';
   h+=`<div class="card hero"><div class="bottle" id="bottle"><svg viewBox="0 0 150 240"><defs><clipPath id="clip"><path d="M55 10h40v28c0 12 30 22 30 50v128c0 12-8 20-20 20H45c-12 0-20-8-20-20V88c0-28 30-38 30-50z"/></clipPath><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3f7"/><stop offset="1" stop-color="#1565c0"/></linearGradient></defs><g clip-path="url(#clip)"><rect width="150" height="240" fill="#e8f5fe"/><g id="water" style="transform:translateY(${215-Math.min(1,d.ml/s)*200}px);transition:transform 1s"><path d="M-150 0 q37 -12 75 0 t75 0 t75 0 t75 0 V260 H-150z" fill="url(#wg)"><animateTransform attributeName="transform" type="translate" from="0 0" to="150 0" dur="3s" repeatCount="indefinite"/></path></g></g><path d="M55 10h40v28c0 12 30 22 30 50v128c0 12-8 20-20 20H45c-12 0-20-8-20-20V88c0-28 30-38 30-50z" fill="none" stroke="#0d47a1" stroke-width="4"/><rect x="58" y="0" width="34" height="12" rx="4" fill="#0d47a1"/></svg></div>
    <div class="note">לחצו על הבקבוק 😉</div><div class="big">${fmt(d.ml)} <small style="font-size:18px">מ"ל</small></div>
@@ -236,6 +261,7 @@ function renderDay(c){
    <div class="chips">${chips.map(x=>`<span class="chip ${x[1]}">${x[0]}</span>`).join('')}</div>
    <div class="stats" style="margin-top:12px"><div class="stat"><b>${gl}</b><small>כוסות (${D.config.glassMl} מ"ל)</small></div><div class="stat"><b>${Math.floor(d.pre/D.config.glassMl)}</b><small>כוסות לפני אכילה</small></div></div></div>`;
   h+=`<div class="card"><h2>יומן מים</h2><ul class="log">${d.ent.length?d.ent.map(e=>`<li><span>${e.time||''} ${e.note||(e.beforeMeal?'לפני אכילה':'')}</span><b>${fmt(e.ml)} מ"ל</b></li>`).join(''):'<li><span class="dim">לא נרשמה שתייה ביום הזה</span></li>'}</ul>${isToday?'<p class="note">כדי לעדכן, פשוט שולחים לי כמה שתיתם ואני שומר. האתר מתעדכן תוך דקה בערך.</p>':''}</div>`;
+  h+=habDayHtml(k);
   h+=`<div class="card"><h2>🍽️ ארוחות</h2>${d.meals.length?d.meals.map(m=>`<div style="margin-bottom:8px"><b>${m.name||''}${m.time?' '+m.time:''}${typeof m.kcal==='number'?' · '+fmt(m.kcal)+' קק"ל':''}</b><ul class="log">${m.items.map(i=>`<li><span>${i}</span></li>`).join('')}</ul>${m.note?`<div class="note">${m.note}</div>`:''}</div>`).join(''):'<p class="note">לא נרשמה ארוחה ביום הזה.</p>'}</div>`;
   h+=`<div class="card"><h2>🏃 אימון</h2>${d.wos.length?d.wos.map(woRowsHtml).join(''):'<p class="note">לא נרשם אימון ביום הזה.</p>'}</div>`;
   if(!hasAny)h=`<div class="card empty"><div class="ic">🗓️</div><p>${isToday?'עוד לא נרשם כלום להיום':'לא נרשם כלום ליום הזה'}</p></div>`+h;
@@ -281,7 +307,7 @@ function renderTrophies(c){const tl=trophyList(c);$('troCount').textContent=tl.f
   else{const nw=got.filter(n=>!seen.includes(n));if(nw.length){toast('🏆 גביע חדש: '+nw.join(', '));confetti();localStorage.setItem('seenTro',JSON.stringify(got))}}}
 
 function render(){
-  const c=calc();$('wk').textContent=Math.floor((c.keys.length-1)/7)+1;$('dn').textContent=c.keys.length;
+  const c=calc();{const hs=(D.habits||{}).start;$('wk').textContent=(hs&&c.t>=hs)?2+Math.floor((Date.parse(c.t)-Date.parse(hs))/864e5/7):Math.floor((c.keys.length-1)/7)+1}$('dn').textContent=c.keys.length;
   if(selDay>c.t)selDay=c.t;if(selDay<D.config.start)selDay=D.config.start;
   renderOverview(c);renderDay(c);renderWorkouts();renderWeight();renderTrophies(c);
   const lm=localStorage.getItem('lastMl_'+c.t);if(lm!==null&&c.tm>+lm)setTimeout(chant,300);localStorage.setItem('lastMl_'+c.t,c.tm);
