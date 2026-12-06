@@ -106,7 +106,7 @@ table.t tr.row:active{background:var(--sky)}
       <div class="legend"><span><i style="background:#ffb74d"></i>אכילה</span><span><i style="background:#66bb6a"></i>שריפה באימונים (הערכה)</span></div>
       <div id="calChart"></div><div id="calNote"></div></div>
     <div class="card"><h2>מים ליום</h2><div id="waterChart"></div><p class="note">הקו הכחול הוא היעד היומי והקו הזהוב יעד הבונוס. לחיצה על עמודה פותחת את היום. אדום: מתחת ליעד היומי. צהוב: בין היעד ליעד הבונוס. ירוק: מעל יעד הבונוס.</p></div>
-    <div class="card" id="habCard" style="display:none"><h2>🥗 הרגלי שבוע 2</h2><div id="habChart"></div><div id="habNote"></div></div>
+    <div class="card" id="habCard" style="display:none"><h2>🥗 הרגלים יומיים</h2><div id="habChart"></div><div id="habNote"></div></div>
     <div class="card"><h2>כל הימים</h2><div id="allDays"></div><p class="note">לחיצה על שורה פותחת את היום.</p></div>
   </section>
 
@@ -233,11 +233,11 @@ function renderHabits(c){
   card.style.display='';const ks=c.keys.filter(k=>k>=H.start);
   let vd=0,vt=0,pd=0,pt=0;ks.forEach(k=>{const h=habOf(k);if(!h)return;if(typeof h.veg==='number'){vd+=h.veg;vt+=2}if(typeof h.pre==='number'&&h.occasions>0){pd+=h.pre;pt+=h.occasions}});
   habChart($('habChart'),c.keys);
-  $('habNote').innerHTML=(vt||pt)?`<div class="stats" style="margin-top:10px"><div class="stat"><b>${vt?vd+'/'+vt:'-'}</b><small>ארוחות עם ירקות מנקים</small></div><div class="stat"><b>${pt?pd+'/'+pt:'-'}</b><small>ארוחות עם 2 כוסות לפני</small></div></div>`:'<p class="note">עוד לא נרשם. הנתונים יתמלאו מהיום הראשון של שבוע 2.</p>'}
+  $('habNote').innerHTML=(vt||pt)?`<div class="stats" style="margin-top:10px"><div class="stat"><b>${vt?vd+'/'+vt:'-'}</b><small>ארוחות עם ירקות מנקים</small></div><div class="stat"><b>${pt?pd+'/'+pt:'-'}</b><small>ארוחות עם 2 כוסות לפני</small></div></div>`:'<p class="note">עוד לא נרשם. הנתונים יתמלאו מהיום הראשון.</p>'}
 function habDayHtml(k){
   const H=D.habits;if(!H||!H.start||k<H.start)return '';const h=habOf(k);
   const row=(l,v,t)=>`<li><span>${l}</span><b>${v==null?'<span class="dim">לא נרשם</span>':v+' מתוך '+t}</b></li>`;
-  return `<div class="card"><h2>🥗 הרגלי שבוע 2</h2><ul class="log">${row('ארוחות גדולות עם 50% ירקות מנקים (או שייק)',h&&typeof h.veg==='number'?h.veg:null,2)}${row('ארוחות שלפניהן שתיתי 2 כוסות מים',h&&typeof h.pre==='number'&&h.occasions>0?h.pre:null,h?h.occasions:0)}</ul>${h&&h.note?`<div class="note">${h.note}</div>`:''}</div>`}
+  return `<div class="card"><h2>🥗 הרגלים יומיים</h2><ul class="log">${row('ארוחות גדולות עם 50% ירקות מנקים (או שייק)',h&&typeof h.veg==='number'?h.veg:null,2)}${row('ארוחות שלפניהן שתיתי 2 כוסות מים',h&&typeof h.pre==='number'&&h.occasions>0?h.pre:null,h?h.occasions:0)}</ul>${h&&h.note?`<div class="note">${h.note}</div>`:''}</div>`}
 /* ---------- day view ---------- */
 function woRowsHtml(w){const S=sessionStats(w);
   const rows=w.items.map(it=>{if(it.met&&it.min){const m=mr(it),a=Math.round(it.met[0]*w.kg*m[0]/60),b=Math.round(it.met[1]*w.kg*m[1]/60);
