@@ -105,7 +105,7 @@ table.t tr.row:active{background:var(--sky)}
     <div class="card"><h2>קלוריות ליום: אכילה ושריפה</h2>
       <div class="legend"><span><i style="background:#ffb74d"></i>אכילה</span><span><i style="background:#66bb6a"></i>שריפה באימונים (הערכה)</span></div>
       <div id="calChart"></div><div id="calNote"></div></div>
-    <div class="card"><h2>מים ליום</h2><div id="waterChart"></div><p class="note">הקו הכחול הוא היעד היומי והקו הזהוב יעד הבונוס. לחיצה על עמודה פותחת את היום.</p></div>
+    <div class="card"><h2>מים ליום</h2><div id="waterChart"></div><p class="note">הקו הכחול הוא היעד היומי והקו הזהוב יעד הבונוס. לחיצה על עמודה פותחת את היום. אדום: מתחת ליעד היומי. צהוב: בין היעד ליעד הבונוס. ירוק: מעל יעד הבונוס.</p></div>
     <div class="card" id="habCard" style="display:none"><h2>🥗 הרגלי שבוע 2</h2><div id="habChart"></div><div id="habNote"></div></div>
     <div class="card"><h2>כל הימים</h2><div id="allDays"></div><p class="note">לחיצה על שורה פותחת את היום.</p></div>
   </section>
@@ -184,7 +184,7 @@ function groupChart(el,pts){const gw=64,w=Math.max(300,pts.length*gw),h=170,vals
 function waterChart(el,keys){const g=D.config.goalMl,s=D.config.stretchMl,vals=keys.map(k=>({k,ml:dayInfo(k).ml})),w=Math.max(300,vals.length*56),H=170,mx=Math.max(D.config.maxMl,...vals.map(v=>v.ml))*1.1,y=v=>H-v/mx*H+10,bw=32;
   let sv=`<div style="overflow-x:auto" class="sc"><svg width="${w}" height="${H+40}" viewBox="0 0 ${w} ${H+40}" direction="ltr">
    <line x1="0" x2="${w}" y1="${y(g)}" y2="${y(g)}" stroke="#1e88e5" stroke-dasharray="5 4"/><line x1="0" x2="${w}" y1="${y(s)}" y2="${y(s)}" stroke="#ffb300" stroke-dasharray="5 4"/>`;
-  vals.forEach((v,i)=>{const cx=(i+.5)*w/vals.length,col=v.ml>=s?'#ffb300':v.ml>=g?'#43a047':'#4fc3f7';
+  vals.forEach((v,i)=>{const cx=(i+.5)*w/vals.length,col=v.ml>=s?'#43a047':v.ml>=g?'#fdd835':'#e53935';
     sv+=`<rect data-k="${v.k}" x="${cx-bw/2}" y="${y(v.ml)}" width="${bw}" height="${v.ml/mx*H}" rx="8" fill="${col}"/><text x="${cx}" y="${y(v.ml)-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#16324f">${v.ml?(v.ml/1000).toFixed(1):''}</text><text x="${cx}" y="${H+32}" text-anchor="middle" font-size="11" fill="#5f7a95">${heDay(v.k)}</text>`});
   el.innerHTML=sv+'</svg></div>';const sc=el.querySelector('.sc');if(sc)sc.scrollLeft=sc.scrollWidth}
 function barChart(el,pts,unit,color){if(!pts.length){el.innerHTML='<p class="note">עוד אין נתונים.</p>';return}
