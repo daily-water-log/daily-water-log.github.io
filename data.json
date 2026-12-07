@@ -4,7 +4,18 @@
     "stretchMl": 4000,
     "maxMl": 4000,
     "glassMl": 150,
-    "start": "2026-11-30"
+    "start": "2026-11-30",
+    "profile": {
+      "sex": "m",
+      "heightCm": 187,
+      "birth": "1995-12",
+      "age31From": "2026-12-31",
+      "factor": [
+        1.2,
+        1.3,
+        1.4
+      ]
+    }
   },
   "days": {
     "2026-11-30": {

@@ -107,6 +107,7 @@ table.t tr.row:active{background:var(--sky)}
       <div id="calChart"></div><div id="calNote"></div></div>
     <div class="card"><h2>מים ליום</h2><div id="waterChart"></div><p class="note">הקו הכחול הוא היעד היומי והקו הזהוב יעד הבונוס. לחיצה על עמודה פותחת את היום. אדום: מתחת ליעד היומי. צהוב: בין היעד ליעד הבונוס. ירוק: מעל יעד הבונוס.</p></div>
     <div class="card" id="habCard" style="display:none"><h2>🥗 הרגלים יומיים</h2><div id="habChart"></div><div id="habNote"></div></div>
+    <div class="card" id="enCard" style="display:none"><h2>⚡ אכילה מול הוצאה משוערת</h2><div id="enBody"></div></div>
     <div class="card"><h2>כל הימים</h2><div id="allDays"></div><p class="note">לחיצה על שורה פותחת את היום.</p></div>
   </section>
 
@@ -211,7 +212,7 @@ function renderOverview(c){
   const infos=c.keys.map(dayInfo),anyIn=infos.some(d=>d.kin!=null),anyBurn=infos.some(d=>d.burn);
   groupChart($('calChart'),infos.map(d=>({k:d.k,a:d.kin,b:d.burn})));
   $('calNote').innerHTML=(anyIn?'':'<div class="hint">קלוריות אכילה עדיין לא נרשמו, אז אין עמודות כתומות. הן יתמלאו כשתתחיל לעקוב אחרי אוכל (בשבוע הבא). אני לא מנחש קלוריות של ארוחות.</div>')+(anyBurn?'<p class="note">שריפה: הערכה אמצעית של האימונים, הקו הדק הוא הטווח. גרף עם עמודה אחת בכל יום. לחיצה על עמודה פותחת את היום.</p>':'');
-  waterChart($('waterChart'),c.keys);renderHabits(c);
+  waterChart($('waterChart'),c.keys);renderHabits(c);renderEnergyOv(c);
   $('allDays').innerHTML=`<table class="t"><tr><th>יום</th><th>מים</th><th>אכילה</th><th>שריפה</th><th>אימון</th></tr>${infos.slice().reverse().map(d=>`<tr class="row" data-k="${d.k}"><td>${heDay(d.k)}${d.k===c.t?'<span class="tag">היום</span>':''}</td><td>${fmt(d.ml)}</td><td class="${d.kin==null?'dim':''}">${d.kin==null?(d.meals.length?'ללא קק"ל':'-'):fmt(d.kin)}</td><td class="${d.burn?'':'dim'}">${d.burn?fmt(d.burn.mid):'-'}</td><td class="${d.min?'':'dim'}">${d.min?d.min+' דק\'':'-'}</td></tr>`).join('')}</table>`}
 
 /* ---------- habits (week 2) ---------- */
@@ -238,6 +239,20 @@ function habDayHtml(k){
   const H=D.habits;if(!H||!H.start||k<H.start)return '';const h=habOf(k);
   const row=(l,v,t)=>`<li><span>${l}</span><b>${v==null?'<span class="dim">לא נרשם</span>':v+' מתוך '+t}</b></li>`;
   return `<div class="card"><h2>🥗 הרגלים יומיים</h2><ul class="log">${row('ארוחות גדולות עם 50% ירקות מנקים (או שייק)',h&&typeof h.veg==='number'?h.veg:null,2)}${row('ארוחות שלפניהן שתיתי 2 כוסות מים',h&&typeof h.pre==='number'&&h.occasions>0?h.pre:null,h?h.occasions:0)}</ul>${h&&h.note?`<div class="note">${h.note}</div>`:''}</div>`}
+/* ---------- energy estimate ---------- */
+function profAt(k){const P=D.config.profile;if(!P)return null;
+  const W=(D.weights||[]).filter(w=>w.date<=k).sort((a,b)=>a.date<b.date?-1:1),kg=W.length?W[W.length-1].kg:(D.weights||[])[0]&&(D.weights||[])[0].kg;
+  if(!kg)return null;const age=k>=P.age31From?31:30;return{kg,age,bmr:10*kg+6.25*P.heightCm-5*age+5}}
+function energy(k){const p=profAt(k);if(!p)return null;const F=D.config.profile.factor,d=dayInfo(k);
+  let nl=0,nh=0,nm=0;d.wos.forEach(w=>{const s=sessionStats(w),rest=w.kg*s.mn/60;nl+=s.lo-rest;nh+=s.hi-rest;nm+=s.mid-rest});
+  return{p,lo:Math.round(p.bmr*F[0]+nl),mid:Math.round(p.bmr*F[1]+nm),hi:Math.round(p.bmr*F[2]+nh),base:Math.round(p.bmr),net:Math.round(nm),d}}
+function energyDayHtml(k,isToday){const e=energy(k);if(!e)return '';const F=D.config.profile.factor;
+  const bal=e.d.kin==null?null:Math.round(e.d.kin-e.mid);
+  return `<div class="card"><h2>⚡ הוצאה יומית משוערת</h2><ul class="log"><li><span>אנרגיית מנוחה (BMR)</span><b>${fmt(e.base)} קק"ל</b></li><li><span>פעילות רגילה מחוץ לאימון (×${F[1]})</span><b>${fmt(Math.round(e.base*F[1]-e.base))} קק"ל</b></li><li><span>אימון, בלי החלק של המנוחה</span><b>${fmt(e.net)} קק"ל</b></li><li><span><b>סה"כ הוצאה</b> (טווח ${fmt(e.lo)} עד ${fmt(e.hi)})</span><b>${fmt(e.mid)} קק"ל</b></li><li><span>אכילה</span><b>${e.d.kin==null?'<span class="dim">לא נרשם</span>':fmt(e.d.kin)+' קק"ל'}</b></li>${bal==null?'':`<li><span>הפרש (אכילה פחות הוצאה)${isToday?', היום עוד לא נגמר':''}</span><b>${bal>0?'+':''}${fmt(bal)} קק"ל</b></li>`}</ul><p class="note">הערכה, לא מדידה. BMR לפי נוסחת Mifflin-St Jeor לגבר: 10×משקל + 6.25×גובה − 5×גיל + 5, עם ${e.p.kg} ק"ג, ${D.config.profile.heightCm} ס"מ, גיל ${e.p.age}. ההנחה לפעילות רגילה היא פי ${F[1]} מה-BMR (טווח ${F[0]} עד ${F[2]}), כי אין נתון על העבודה והצעדים. האימון מחושב בנפרד לפי MET בלי להכפיל את המנוחה.</p></div>`}
+function renderEnergyOv(c){const card=$('enCard');if(!D.config.profile){card.style.display='none';return}
+  const rows=c.keys.map(k=>({k,e:energy(k),d:dayInfo(k)})).filter(r=>r.e&&r.d.kin!=null).reverse();
+  if(!rows.length){card.style.display='none';return}card.style.display='';
+  $('enBody').innerHTML=`<table class="t"><tr><th>יום</th><th>אכילה</th><th>הוצאה (אמצע)</th><th>הפרש</th></tr>${rows.map(r=>{const b=Math.round(r.d.kin-r.e.mid);return `<tr class="row" data-k="${r.k}"><td>${heDay(r.k)}${r.k===c.t?'<span class="tag">היום</span>':''}</td><td>${fmt(r.d.kin)}</td><td>${fmt(r.e.mid)}</td><td>${b>0?'+':''}${fmt(b)}</td></tr>`}).join('')}</table><p class="note">הערכה: BMR (Mifflin-St Jeor) × ${D.config.profile.factor[1]} ועוד אימונים לפי MET. טווח אמיתי רחב יותר. היום עוד לא נגמר, לכן ההפרש שלו חלקי. לחיצה על שורה פותחת את היום.</p>`}
 /* ---------- day view ---------- */
 function woRowsHtml(w){const S=sessionStats(w);
   const rows=w.items.map(it=>{if(it.met&&it.min){const m=mr(it),a=Math.round(it.met[0]*w.kg*m[0]/60),b=Math.round(it.met[1]*w.kg*m[1]/60);
@@ -264,6 +279,7 @@ function renderDay(c){
   h+=habDayHtml(k);
   h+=`<div class="card"><h2>🍽️ ארוחות</h2>${d.meals.length?d.meals.map(m=>`<div style="margin-bottom:8px"><b>${m.name||''}${m.time?' '+m.time:''}${typeof m.kcal==='number'?' · '+fmt(m.kcal)+' קק"ל':''}</b><ul class="log">${m.items.map(i=>`<li><span>${i}</span></li>`).join('')}</ul>${m.note?`<div class="note">${m.note}</div>`:''}</div>`).join(''):'<p class="note">לא נרשמה ארוחה ביום הזה.</p>'}</div>`;
   h+=`<div class="card"><h2>🏃 אימון</h2>${d.wos.length?d.wos.map(woRowsHtml).join(''):'<p class="note">לא נרשם אימון ביום הזה.</p>'}</div>`;
+  h+=energyDayHtml(k,isToday);
   if(!hasAny)h=`<div class="card empty"><div class="ic">🗓️</div><p>${isToday?'עוד לא נרשם כלום להיום':'לא נרשם כלום ליום הזה'}</p></div>`+h;
   $('dayBody').innerHTML=h;
   const b=$('bottle');if(b)b.onclick=chant}
