@@ -256,7 +256,7 @@ function renderEnergyOv(c){const card=$('enCard');if(!D.config.profile){card.sty
 /* ---------- day view ---------- */
 function woRowsHtml(w){const S=sessionStats(w);
   const rows=w.items.map(it=>{if(it.met&&it.min){const m=mr(it),a=Math.round(it.met[0]*w.kg*m[0]/60),b=Math.round(it.met[1]*w.kg*m[1]/60);
-    return `<li><span>${it.name}: ${m[0]==m[1]?m[0]:m[0]+' עד '+m[1]} דקות, ${it.detail}</span><b>${a} עד ${b} קק"ל</b></li>`}
+    return `<li><span>${it.name}: ${m[0]==m[1]?m[0]:m[0]+' עד '+m[1]} דקות, ${it.detail}</span><b>${a} עד ${b} קק"ל</b></li>${it.exercises?`<li style="display:block"><ol style="margin:4px 0 4px;padding-inline-start:20px;font-size:13px;color:#16324f">${it.exercises.map(x=>`<li style="display:list-item;border:0;padding:2px 0"><b>${x.name}</b> (${x.muscle}), ${x.sets}, משקל: ${x.kg}</li>`).join('')}</ol></li>`:''}`}
     return `<li><span>${it.name}: ${it.detail}</span><b>לא נכלל</b></li>`}).join('');
   return `<ul class="log">${rows}</ul><div class="stats" style="margin:10px 0 4px"><div class="stat"><b>${S.mid}</b><small>קק"ל, הערכה אמצעית</small></div><div class="stat"><b>${S.lo} עד ${S.hi}</b><small>טווח קק"ל</small></div></div>`}
 function renderDay(c){
