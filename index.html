@@ -242,7 +242,7 @@ function habDayHtml(k){
 /* ---------- energy estimate ---------- */
 function profAt(k){const P=D.config.profile;if(!P)return null;
   const W=(D.weights||[]).filter(w=>w.date<=k).sort((a,b)=>a.date<b.date?-1:1),kg=W.length?W[W.length-1].kg:(D.weights||[])[0]&&(D.weights||[])[0].kg;
-  if(!kg)return null;const age=k>=P.age31From?31:30;return{kg,age,bmr:10*kg+6.25*P.heightCm-5*age+5}}
+  if(!kg)return null;const age=P.age;return{kg,age,bmr:10*kg+6.25*P.heightCm-5*age+5}}
 function energy(k){const p=profAt(k);if(!p)return null;const F=D.config.profile.factor,d=dayInfo(k);
   let nl=0,nh=0,nm=0;d.wos.forEach(w=>{const s=sessionStats(w),rest=w.kg*s.mn/60;nl+=s.lo-rest;nh+=s.hi-rest;nm+=s.mid-rest});
   return{p,lo:Math.round(p.bmr*F[0]+nl),mid:Math.round(p.bmr*F[1]+nm),hi:Math.round(p.bmr*F[2]+nh),base:Math.round(p.bmr),net:Math.round(nm),d}}
