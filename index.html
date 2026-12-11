@@ -87,6 +87,14 @@ table.t tr.row:active{background:var(--sky)}
 .empty{text-align:center;color:#5f7a95;padding:26px 10px}
 .empty .ic{font-size:40px}
 .hint{background:#fff8e1;border-radius:14px;padding:10px 12px;font-size:13px;color:#7a5a00;margin-top:8px}
+.equipment-icon{display:block;width:72px;height:51px;flex:0 0 72px;background:#f1f8ff;border:1px solid #deecfa;border-radius:10px}
+.equipment-row,.log .equipment-exercise{display:flex;align-items:center;gap:10px;min-width:0}
+.log .equipment-exercise{justify-content:flex-start;padding:4px 0;border:0;font-size:13px}
+.log .equipment-list{list-style:none;margin:4px 0;padding:0}
+.equipment-row>span,.equipment-exercise>span{min-width:0}
+.equipment-exercise bdi{white-space:nowrap}
+.log .workout-summary{gap:10px}
+.log .workout-summary>b{flex:0 0 70px;text-align:end;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -254,9 +262,12 @@ function renderEnergyOv(c){const card=$('enCard');if(!D.config.profile){card.sty
   if(!rows.length){card.style.display='none';return}card.style.display='';
   $('enBody').innerHTML=`<table class="t"><tr><th>יום</th><th>אכילה</th><th>הוצאה (אמצע)</th><th>הפרש</th></tr>${rows.map(r=>{const b=Math.round(r.d.kin-r.e.mid);return `<tr class="row" data-k="${r.k}"><td>${heDay(r.k)}${r.k===c.t?'<span class="tag">היום</span>':''}</td><td>${fmt(r.d.kin)}</td><td>${fmt(r.e.mid)}</td><td>${b>0?'+':''}${fmt(b)}</td></tr>`}).join('')}</table><p class="note">הערכה: BMR (Mifflin-St Jeor) × ${D.config.profile.factor[1]} ועוד אימונים לפי MET. טווח אמיתי רחב יותר. היום עוד לא נגמר, לכן ההפרש שלו חלקי. לחיצה על שורה פותחת את היום.</p>`}
 /* ---------- day view ---------- */
+/* Schematic equipment drawings, shared by the day and workout views. */
+const equipmentTypes=[[/הליכון/,'treadmill'],[/משקולות יד/,'dumbbells'],[/פשיטת ברך/,'leg-extension'],[/לחיצת רגליים/,'leg-press'],[/פשיטת מרפקים בכבל/,'cable'],[/פרפר בישיבה/,'chest-fly']];
+function equipmentIcon(name){const match=equipmentTypes.find(([pattern])=>pattern.test(name));return match?`<img class="equipment-icon" src="equipment/${match[1]}.svg" alt="" width="72" height="51">`:''}
 function woRowsHtml(w){const S=sessionStats(w);
   const rows=w.items.map(it=>{if(it.met&&it.min){const m=mr(it),a=Math.round(it.met[0]*w.kg*m[0]/60),b=Math.round(it.met[1]*w.kg*m[1]/60);
-    return `<li><span>${it.name}: ${m[0]==m[1]?m[0]:m[0]+' עד '+m[1]} דקות, ${it.detail}</span><b>${a} עד ${b} קק"ל</b></li>${it.exercises?`<li style="display:block"><ol style="margin:4px 0 4px;padding-inline-start:20px;font-size:13px;color:#16324f">${it.exercises.map(x=>`<li style="display:list-item;border:0;padding:2px 0"><b>${x.name}</b> (${x.muscle}), ${x.sets}, משקל: ${x.kg}</li>`).join('')}</ol>${it.exerNote?`<div class="note" style="margin:2px 0 6px">${it.exerNote}</div>`:''}</li>`:''}`}
+    return `<li class="workout-summary"><span class="equipment-row">${equipmentIcon(it.name)}<span>${it.name}: ${m[0]==m[1]?m[0]:m[0]+' עד '+m[1]} דקות, ${it.detail}</span></span><b>${a} עד ${b} קק"ל</b></li>${it.exercises?`<li style="display:block"><ol class="equipment-list" role="list">${it.exercises.map(x=>`<li class="equipment-exercise">${equipmentIcon(x.name)}<span><b>${x.name.replace(/\(([A-Za-z ]+)\)/g,'(<bdi dir="ltr">$1</bdi>)')}</b> (${x.muscle}), ${x.sets}, משקל: ${x.kg}</span></li>`).join('')}</ol>${it.exerNote?`<div class="note" style="margin:2px 0 6px">${it.exerNote}</div>`:''}</li>`:''}`}
     return `<li><span>${it.name}: ${it.detail}</span><b>לא נכלל</b></li>`}).join('');
   return `<ul class="log">${rows}</ul><div class="stats" style="margin:10px 0 4px"><div class="stat"><b>${S.mid}</b><small>קק"ל, הערכה אמצעית</small></div><div class="stat"><b>${S.lo} עד ${S.hi}</b><small>טווח קק"ל</small></div></div>`}
 function renderDay(c){
