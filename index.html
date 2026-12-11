@@ -95,6 +95,12 @@ table.t tr.row:active{background:var(--sky)}
 .equipment-exercise bdi{white-space:nowrap}
 .log .workout-summary{gap:10px}
 .log .workout-summary>b{flex:0 0 70px;text-align:end;font-variant-numeric:tabular-nums}
+.food-icon{display:block;width:58px;height:44px;flex:0 0 58px;background:#f1f8ff;border:1px solid #deecfa;border-radius:10px}
+.food-icon g{fill:none;stroke:#16324f;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.food-icon .fill{fill:#90caf9}
+.food-row,.log .food-line{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0}
+.log .water-line{align-items:center;gap:10px}
+.water-line>b{flex:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -160,6 +166,7 @@ table.t tr.row:active{background:var(--sky)}
 </nav>
 <div id="chant"></div>
 <canvas id="conf"></canvas>
+<script src="food-icons.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let D={config:{goalMl:3000,stretchMl:4000,maxMl:4000,glassMl:150,start:'2026-11-30'},days:{}};
@@ -286,9 +293,9 @@ function renderDay(c){
    <div class="bar"><i style="width:${Math.min(100,d.ml/g*100)}%"></i></div><div class="note">יעד בונוס: ${fmt(s)} מ"ל</div>
    <div class="chips">${chips.map(x=>`<span class="chip ${x[1]}">${x[0]}</span>`).join('')}</div>
    <div class="stats" style="margin-top:12px"><div class="stat"><b>${gl}</b><small>כוסות (${D.config.glassMl} מ"ל)</small></div><div class="stat"><b>${Math.floor(d.pre/D.config.glassMl)}</b><small>כוסות לפני אכילה</small></div></div></div>`;
-  h+=`<div class="card"><h2>יומן מים</h2><ul class="log">${d.ent.length?d.ent.map(e=>`<li><span>${e.time||''} ${e.note||(e.beforeMeal?'לפני אכילה':'')}</span><b>${fmt(e.ml)} מ"ל</b></li>`).join(''):'<li><span class="dim">לא נרשמה שתייה ביום הזה</span></li>'}</ul>${isToday?'<p class="note">כדי לעדכן, פשוט שולחים לי כמה שתיתם ואני שומר. האתר מתעדכן תוך דקה בערך.</p>':''}</div>`;
+  h+=`<div class="card"><h2>יומן מים</h2><ul class="log">${d.ent.length?d.ent.map(e=>`<li class="water-line"><span class="food-row">${foodIcon(waterKind(e))}<span>${e.time||''} ${e.note||(e.beforeMeal?'לפני אכילה':'')}</span></span><b>${fmt(e.ml)} מ"ל</b></li>`).join(''):'<li><span class="dim">לא נרשמה שתייה ביום הזה</span></li>'}</ul>${isToday?'<p class="note">כדי לעדכן, פשוט שולחים לי כמה שתיתם ואני שומר. האתר מתעדכן תוך דקה בערך.</p>':''}</div>`;
   h+=habDayHtml(k);
-  h+=`<div class="card"><h2>🍽️ ארוחות</h2>${d.meals.length?d.meals.map(m=>`<div style="margin-bottom:8px"><b>${m.name||''}${m.time?' '+m.time:''}${typeof m.kcal==='number'?' · '+fmt(m.kcal)+' קק"ל':''}</b><ul class="log">${m.items.map(i=>`<li><span>${i}</span></li>`).join('')}</ul>${m.note?`<div class="note">${m.note}</div>`:''}</div>`).join(''):'<p class="note">לא נרשמה ארוחה ביום הזה.</p>'}</div>`;
+  h+=`<div class="card"><h2>🍽️ ארוחות</h2>${d.meals.length?d.meals.map(m=>`<div style="margin-bottom:8px"><b>${m.name||''}${m.time?' '+m.time:''}${typeof m.kcal==='number'?' · '+fmt(m.kcal)+' קק"ל':''}</b><ul class="log">${m.items.map(i=>`<li class="food-line">${foodIcon(foodKind(i))}<span>${i}</span></li>`).join('')}</ul>${m.note?`<div class="note">${m.note}</div>`:''}</div>`).join(''):'<p class="note">לא נרשמה ארוחה ביום הזה.</p>'}</div>`;
   h+=`<div class="card"><h2>🏃 אימון</h2>${d.wos.length?d.wos.map(woRowsHtml).join(''):'<p class="note">לא נרשם אימון ביום הזה.</p>'}</div>`;
   h+=energyDayHtml(k,isToday);
   if(!hasAny)h=`<div class="card empty"><div class="ic">🗓️</div><p>${isToday?'עוד לא נרשם כלום להיום':'לא נרשם כלום ליום הזה'}</p></div>`+h;

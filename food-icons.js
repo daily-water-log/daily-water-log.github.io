@@ -1,0 +1,55 @@
+/* Small schematic illustrations, paired with the existing log text. */
+const foodArt={
+ bottle:'<path d="M28 8h16v11c0 5 7 8 7 13v14q0 4-4 4H25q-4 0-4-4V32c0-5 7-8 7-13z"/><path d="M22 33q7-4 14 0t14 0v13q0 3-3 3H25q-3 0-3-3z" class="fill"/><rect x="27" y="5" width="18" height="7" rx="2" class="fill"/>',
+ drop:'<path d="M36 7c-5 8-15 18-15 27a15 15 0 0 0 30 0c0-9-10-19-15-27z" class="fill"/><path d="M27 35q1 6 6 7"/>' ,
+ glass:'<path d="M21 7h30l-5 41H26z"/><path d="M24 23q6-4 12 0t12 0l-3 24H27z" class="fill"/>',
+ electrolyte:'<path d="M19 7h28l-4 41H23zM21 25q6-4 12 0t12 0l-2 23H23z"/><circle cx="30" cy="37" r="2"/><circle cx="36" cy="28" r="2"/><circle cx="28" cy="17" r="2"/><path d="M52 16h13m-6-6v12"/>',
+ coffee:'<path d="M17 25h32v7q0 12-16 12T17 32zm32 2h6a5 5 0 0 1 0 10h-8M12 48h47M27 20c-5-5 5-5 0-11m11 11c-5-5 5-5 0-11"/><path d="M17 25h32" stroke-width="4"/>',
+ tea:'<path d="M18 13h31v27q0 5-5 5H23q-5 0-5-5zm31 5h8a6 6 0 0 1 0 12h-8M19 26h29v14q0 4-4 4H23q-4 0-4-4z" class="fill"/><path d="M31 14v18"/><rect x="27" y="30" width="8" height="9" rx="1"/>',
+ infusion:'<path d="M19 18h31v23q0 5-5 5H24q-5 0-5-5zm31 4h7a6 6 0 0 1 0 12h-7"/><path d="M33 36q-5-15 11-16-1 12-11 16zm0 0q-10 1-10-10 9 0 10 10z" class="fill"/>',
+ soup:'<path d="M12 28h48q-4 18-24 18T12 28z" class="fill"/><path d="M17 28q5-7 11-3 6-6 12 0 8-5 15 3M26 18c-4-4 4-5 0-10m16 10c-4-4 4-5 0-10"/>',
+ rice:'<path d="M13 28h46q-3 18-23 18T13 28z" class="fill"/><path d="M17 28q2-10 9-9 4-8 11-5 8-3 11 5 7-1 8 9M25 24l3-1m5-4 2 2m5 3 3-1m5 1 2 1"/>',
+ pasta:'<ellipse cx="36" cy="34" rx="26" ry="12"/><path d="M21 33c-1-9 26-10 28-2 2 8-25 10-25 3s23-8 22-2-19 6-17 2 9-3 11-2" class="fill"/><path d="m47 23 12-14m-6 12 10-10"/>',
+ chicken:'<path d="M24 37c-6-8-2-17 7-23 8-6 19-5 24 2s-1 18-10 23c-7 4-15 3-21-2z" class="fill"/><path d="m25 35-9 6q-6-3-6 2 0 4 4 4 2 5 6 1l10-8"/>',
+ meat:'<path d="M16 22q4-9 12-5l25 14q8 5 2 12-4 5-10 2L19 31q-6-3-3-9z" class="fill"/><path d="m24 18-5-6m32 31 5 6M28 24l-2 6m11-1-3 6m12-1-3 6"/>',
+ broccoli:'<path d="m31 48 3-17-7-9 5-3 6 9 8-11 6 4-9 13-2 14z" class="fill"/><path d="M23 33q-11 1-10-10 0-7 7-8 0-9 10-9 6-4 12 1 9-1 12 8 9 2 6 11-2 7-12 6-5 3-10 0-8 5-15 1z" class="fill"/><path d="M25 17q5-3 9 0m7 4q5-5 9 0"/>',
+ vegetable:'<path d="M37 16c-10-1-19 12-22 26-1 5 2 7 7 4 11-6 23-16 22-25q-1-5-7-5z" class="fill"/><path d="M40 17 48 7m-8 10 14-1m-14 1 1-12M23 33l5 4m3-12 5 4"/>',
+ cucumber:'<path d="M17 39q-6-8 1-15l25-14q10-5 15 4 4 8-4 14L29 42q-7 4-12-3Z" class="fill"/><ellipse cx="19" cy="34" rx="6" ry="9" transform="rotate(-25 19 34)"/><path d="m31 25 19-11m-13 16 15-9"/>',
+ fruit:'<path d="M34 18c-10-11-26-3-20 12 3 13 10 20 18 15 3-2 6-2 9 0 8 4 16-8 17-20 1-12-12-16-22-7z" class="fill"/><path d="M35 18q-2-7 2-13m0 9q6-8 13-6-2 8-13 6"/>',
+ pita:'<path d="M10 35q1-14 19-19 19-4 32 9 5 7-2 12-11 8-39 6-11-1-10-8Z" class="fill"/><path d="M12 34q23 5 47-4M25 24l2 1m12-2 2 1m9 2 2 1"/>',
+ wrap:'<path d="M15 38 24 18l27-3 10 11-11 14-26 6z" class="fill"/><path d="m16 38 12-13 24-9m-24 9 10 13m12 2 8-11m-8 11-9 2"/>',
+ bagel:'<path fill-rule="evenodd" d="M9 30C9 10 62 10 62 30S9 50 9 30zm18 0c0 6 17 6 17 0s-17-6-17 0z" class="fill"/><path d="m18 28 2-2m5-5 2 1m16-2 2 1m8 6 2 1m-25 11 2 1m17-5 2-1"/>',
+ eggs:'<path d="M12 29q-3-8 8-10 4-9 13-6 7-5 12 2 11 0 10 8 10 6 2 14-6 7-17 4-7 6-16 0-14 3-14-7z"/><circle cx="34" cy="27" r="9" class="fill"/>',
+ cheese:'<path d="m12 30 26-17 21 12v15l-47 4z" class="fill"/><path d="m12 30 47-5"/><circle cx="26" cy="35" r="2"/><circle cx="43" cy="34" r="3"/>',
+ milk:'<path d="M23 18 28 8h18l7 10v30H23zm0 0h30m-9 0v30"/><path d="M23 28h21v12H23z" class="fill"/>',
+ sauce:'<path d="M22 21h28l-4 23H26z" class="fill"/><ellipse cx="36" cy="21" rx="14" ry="6"/><path d="M32 20q8-4 8 1-2 2-7 1"/>',
+ pizza:'<path d="m33 46-17-27q21-14 41 0z" class="fill"/><path d="M16 19q20-13 41 0l-5 5q-14-8-32 0z"/><circle cx="32" cy="28" r="2"/><circle cx="42" cy="25" r="2"/><circle cx="35" cy="36" r="2"/>',
+ pastry:'<path d="M10 39Q15 11 35 13q21-2 26 26-15-4-21-11h-9q-9 8-21 11z" class="fill"/><path d="M20 35q2-13 9-19m20 19q-2-13-9-19"/>',
+ cake:'<path d="m15 28 28-15 16 10v20H15z" class="fill"/><path d="m15 28 44-5M15 35l44-3"/>',
+ pie:'<path d="M12 31h48l-7 13H19z" class="fill"/><path d="M12 31q12-14 24-15 12 0 24 15m-38-4 8-4m8 0 8 4"/>',
+ pancake:'<ellipse cx="36" cy="38" rx="25" ry="7"/><ellipse cx="36" cy="32" rx="25" ry="8"/><ellipse cx="36" cy="25" rx="25" ry="8" class="fill"/><path d="m29 20 11-1 5 4-12 1z"/>',
+ cookie:'<path d="M52 15c8 9 5 22-4 29-10 7-25 4-31-6-5-11 0-23 11-27 9-3 18-1 24 4z" class="fill"/><path d="m24 29 2 1m7-10 2 1m8 7 2-1m-11 9 1 2m12-2 1 1" stroke-width="3"/>',
+ wafer:'<path d="m12 28 36-15 12 9v9L24 47l-12-9z" class="fill"/><path d="m12 28 12 9 36-15M24 37v10m-12-14 12 9 36-15m-40-2 12 8m-4-12 12 8m-3-12 12 8"/>',
+ chocolate:'<path d="m14 32 31-19 14 9v10L27 50l-13-9z" class="fill"/><path d="m14 32 13 9 32-19M27 41v9m-3-24 14 9m-3-15 13 9M20 36l32-19"/>',
+ fries:'<path d="m20 30-4-15 6-2 7 17m-2 0-2-22 7-1 3 23m0 0 3-20 6 1-2 19m2 0 5-16 6 2-4 14"/><path d="m18 27 9 4q9 4 18 0l9-4-6 19H24z" class="fill"/>',
+ sushi:'<path d="M10 25h23v12q-1 8-12 8t-11-8zm28-4h23v12q-1 8-12 8t-11-8z" class="fill"/><ellipse cx="21.5" cy="25" rx="11.5" ry="7"/><ellipse cx="49.5" cy="21" rx="11.5" ry="7"/><circle cx="21.5" cy="25" r="2"/><circle cx="49.5" cy="21" r="2"/>',
+ yogurt:'<path d="m21 18 4 26h22l4-26z" class="fill"/><ellipse cx="36" cy="18" rx="16" ry="5"/><path d="m43 19 10-13m-25 26q8-6 16 0"/>',
+ grain:'<path d="M10 28h49q-4 18-25 18T10 28z" class="fill"/><path d="M14 28q2-7 8-5l5-5 5 3 6-4 6 5 6-1 4 7m-13-9 9-10"/>',
+ corn:'<ellipse cx="37" cy="26" rx="11" ry="19" class="fill"/><path d="M26 20h22m-22 7h22m-19 7h16M34 9v26m7-25v24M37 47Q19 39 19 25l18 16 17-16q-1 15-17 22Z"/>' ,
+ avocado:'<path d="M36 7c-8 0-9 11-15 18-8 10 0 20 15 20s23-10 15-20C45 18 44 7 36 7z" class="fill"/><circle cx="36" cy="33" r="8"/>' ,
+ cocoa:'<rect x="24" y="13" width="23" height="32" rx="3" class="fill"/><rect x="22" y="8" width="27" height="7" rx="2"/><path d="M24 24h23m-23 12h23m-16-6h9"/>' ,
+ lasagna:'<path d="m14 29 13-13 32 6v17l-20 8-25-7z" class="fill"/><path d="m14 29 25 6 20-13M39 35v12M14 34l25 7 20-9"/>' ,
+ plate:'<circle cx="36" cy="28" r="16"/><circle cx="36" cy="28" r="9" class="fill"/><path d="M12 12v34M8 12v12h8V12m44 34V12q-7 4-6 17h6"/>'
+};
+const foodKinds=[
+ [/תירס/,'corn'],[/^אבוקדו/,'avocado'],[/שוקולית/,'cocoa'],[/לזניה/,'lasagna'],[/אורז עם עוף/,'chicken'],
+ [/אלקטרוליט|Nuun/i,'electrolyte'],[/קפוצ|קפה|אספרסו|לאטה|שוקולית/,'coffee'],[/שיקוי|חליט/,'infusion'],[/(?:^|\s)תה(?:\s|$)|רויבוש/,'tea'],
+ [/(?<!ב)מרק(?!\s*\()/,'soup'],[/לזניה|קיש |פשטידת/,'pie'],[/^(?:רוטב|טבילה)|טריאקי|סילאן|דבש|חומץ/,'sauce'],[/פיתה דרוזית|לאפה/,'wrap'],[/פיתה|פיתות|הפיתות/,'pita'],[/בייגל/,'bagel'],
+ [/פיצה/,'pizza'],[/סושי|נורי|מילויים/,'sushi'],[/צ.{0,2}יפס|תפוצ/,'fries'],[/עוגת|בראוניז/,'cake'],[/בורקס|רוגלך|גבינית|סופגני/,'pastry'],[/פנקייק|לביבות/,'pancake'],
+ [/וופל|Loacker/i,'wafer'],[/ביסקוויט|ביסקוף|עוגי|לוטוס/,'cookie'],[/סניקרס|טוויקס|שוקולד|ריטר|מארס/,'chocolate'],[/יוגורט/,'yogurt'],[/גרנולה|שיבולת|דייס|אגוז/,'grain'],
+ [/אורז|פתיתים|תירס/,'rice'],[/ספגטי|אטריות|פסטה/,'pasta'],[/בולונז|נקניק|קבנוס|בשר/,'meat'],[/שניצל|עוף/,'chicken'],[/חביתה|ביצים/,'eggs'],[/גבינה|שמנת|חמאה|לבנה/,'cheese'],[/חלב/,'milk'],
+ [/ברוקולי|כרובית/,'broccoli'],[/מלפפון|מלפפונ/,'cucumber'],[/בננה|אשכולית|אבוקדו|תפוח עץ/,'fruit'],[/ירקות|שעועית|זיתים|גזר|כרוב|פטריו/,'vegetable'],[/בקבוק/,'bottle'],[/מים|כוס/,'glass']
+];
+function foodKind(text){if(/^בלי\s/.test(text))return null;if(/שיקוי|חליט/.test(text))return 'infusion';const label=text.split(/\s+\((?:הנחה|אומדן|לפי|אושר)/)[0];return foodKinds.find(([pattern])=>pattern.test(label))?.[1]||'plate'}
+function foodIcon(kind){return kind?`<svg class="food-icon" viewBox="0 0 72 54" data-food="${kind}" aria-hidden="true" focusable="false"><g>${foodArt[kind]}</g></svg>`:''}
+function waterKind(entry){const n=entry.note||'';return /אלקטרוליט|Nuun/i.test(n)?'electrolyte':n.includes('בקבוק')?'bottle':/כוס|תמי/.test(n)?'glass':'drop'}
