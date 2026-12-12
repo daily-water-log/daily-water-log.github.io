@@ -101,6 +101,14 @@ table.t tr.row:active{background:var(--sky)}
 .food-row,.log .food-line{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0}
 .log .water-line{align-items:center;gap:10px}
 .water-line>b{flex:none;white-space:nowrap}
+
+.wo-entry{border:1px solid #d7e9fa;border-radius:14px;margin:8px 0}
+.wo-entry>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 12px;font-weight:800;cursor:pointer;border-radius:13px;background:#f2f8fe;color:var(--ink)}
+.wo-entry>summary::-webkit-details-marker{display:none}
+.wo-entry>summary::after{content:'';width:7px;height:7px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-inline-start:auto;margin-inline-end:2px}
+.wo-entry[open]>summary::after{transform:rotate(225deg)}
+.wo-entry>summary:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.wo-entry-body{padding:8px 12px 10px}
 </style>
 </head>
 <body>
@@ -305,7 +313,8 @@ function renderDay(c){
 /* ---------- workouts, weight, trophies ---------- */
 function renderWorkouts(){
   const WO=(D.workouts||[]).slice().sort((a,b)=>a.date<b.date?1:-1);
-  $('woList').innerHTML=WO.length?WO.map(w=>`<h3 style="margin:6px 0">${heDay(w.date)}</h3>${woRowsHtml(w)}<div class="note" style="margin-bottom:14px">${w.distanceKm?'מרחק משוער: '+w.distanceKm[0]+' עד '+w.distanceKm[1]+' ק"מ ('+(w.distanceNote||'')+')':''}</div>`).join(''):'<p class="note">עוד לא נרשמו אימונים.</p>';
+  const today=todayKey();
+  $('woList').innerHTML=WO.length?WO.map(w=>`<details class="wo-entry"${w.date===today?' open':''}><summary><time datetime="${w.date}">${heDay(w.date)}</time>${w.date===today?'<span class="tag">היום</span>':''}</summary><div class="wo-entry-body">${woRowsHtml(w)}${w.distanceKm?`<div class="note">מרחק משוער: ${w.distanceKm[0]} עד ${w.distanceKm[1]} ק"מ (${w.distanceNote||''})</div>`:''}</div></details>`).join(''):'<p class="note">עוד לא נרשמו אימונים.</p>';
   const asc=WO.slice().sort((a,b)=>a.date<b.date?-1:1),st=asc.map(w=>({w,s:sessionStats(w)}));
   barChart($('woCal'),st.filter(x=>x.s.mid>0).map(x=>({label:heDay(x.w.date),v:x.s.mid,lo:x.s.lo,hi:x.s.hi})),'קק"ל','#ff8a65');
   barChart($('woMin'),st.filter(x=>x.s.elapsed>0).map(x=>({label:heDay(x.w.date),v:x.s.elapsed})),'דקות','#29b6f6');
