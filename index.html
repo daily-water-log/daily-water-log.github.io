@@ -129,7 +129,7 @@ table.t tr.row:active{background:var(--sky)}
     <div class="card"><h2>קלוריות ליום: אכילה ושריפה</h2>
       <div class="legend"><span><i style="background:#ffb74d"></i>אכילה</span><span><i style="background:#66bb6a"></i>שריפה באימונים (הערכה)</span></div>
       <div id="calChart"></div><div id="calNote"></div></div>
-    <div class="card"><h2>מים ליום</h2><div id="waterChart"></div><p class="note">הקו הכחול הוא היעד היומי והקו הזהוב יעד הבונוס. לחיצה על עמודה פותחת את היום. אדום: מתחת ליעד היומי. צהוב: בין היעד ליעד הבונוס. ירוק: מעל יעד הבונוס.</p></div>
+    <div class="card"><h2>מים ליום</h2><div id="waterChart"></div><p class="note">הקו הכחול הוא היעד היומי והקו הזהוב יעד הבונוס. לחיצה על עמודה פותחת את היום. אדום: מתחת ליעד היומי. צהוב: בין היעד ליעד הבונוס. ירוק: מעל יעד הבונוס. אפור: יום מחלה, לא נספר במים.</p></div>
     <div class="card" id="habCard" style="display:none"><h2>🥗 הרגלים יומיים</h2><div id="habChart"></div><div id="habNote"></div></div>
     <div class="card" id="enCard" style="display:none"><h2>⚡ אכילה מול הוצאה משוערת</h2><div id="enBody"></div></div>
     <div class="card"><h2>כל הימים</h2><div id="allDays"></div><p class="note">לחיצה על שורה פותחת את היום.</p></div>
@@ -208,10 +208,11 @@ function groupChart(el,pts){const gw=64,w=Math.max(300,pts.length*gw),h=170,vals
     else if(p.a==null)sv+=`<line x1="${cx-12}" x2="${cx+12}" y1="${h+10}" y2="${h+10}" stroke="#cfe0ef" stroke-width="3"/>`;
     sv+=`<text x="${cx}" y="${h+32}" text-anchor="middle" font-size="11" fill="#5f7a95">${heDay(p.k)}</text>`});
   el.innerHTML=sv+'</svg></div>';const sc=el.querySelector('.sc');if(sc)sc.scrollLeft=sc.scrollWidth}
-function waterChart(el,keys){const g=D.config.goalMl,s=D.config.stretchMl,vals=keys.map(k=>({k,ml:dayInfo(k).ml})),w=Math.max(300,vals.length*56),H=170,mx=Math.max(D.config.maxMl,...vals.map(v=>v.ml))*1.1,y=v=>H-v/mx*H+10,bw=32;
+function waterChart(el,keys){const g=D.config.goalMl,s=D.config.stretchMl,vals=keys.map(k=>{const d=dayInfo(k);return{k,ml:d.ml,sick:d.sick}}),w=Math.max(300,vals.length*56),H=170,mx=Math.max(D.config.maxMl,...vals.map(v=>v.ml))*1.1,y=v=>H-v/mx*H+10,bw=32;
   let sv=`<div style="overflow-x:auto" class="sc"><svg width="${w}" height="${H+40}" viewBox="0 0 ${w} ${H+40}" direction="ltr">
    <line x1="0" x2="${w}" y1="${y(g)}" y2="${y(g)}" stroke="#1e88e5" stroke-dasharray="5 4"/><line x1="0" x2="${w}" y1="${y(s)}" y2="${y(s)}" stroke="#ffb300" stroke-dasharray="5 4"/>`;
   vals.forEach((v,i)=>{const cx=(i+.5)*w/vals.length,col=v.ml>=s?'#43a047':v.ml>=g?'#fdd835':'#e53935';
+    if(v.sick){sv+=`<rect data-k="${v.k}" x="${cx-bw/2}" y="10" width="${bw}" height="${H}" rx="8" fill="#e5e7eb" aria-label="יום מחלה: לא נספרו מים"/><text x="${cx}" y="${H/2+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">מחלה</text><text x="${cx}" y="${H+32}" text-anchor="middle" font-size="11" fill="#5f7a95">${heDay(v.k)}</text>`;return}
     sv+=`<rect data-k="${v.k}" x="${cx-bw/2}" y="${y(v.ml)}" width="${bw}" height="${v.ml/mx*H}" rx="8" fill="${col}"/><text x="${cx}" y="${y(v.ml)-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#16324f">${v.ml?(v.ml/1000).toFixed(1):''}</text><text x="${cx}" y="${H+32}" text-anchor="middle" font-size="11" fill="#5f7a95">${heDay(v.k)}</text>`});
   el.innerHTML=sv+'</svg></div>';const sc=el.querySelector('.sc');if(sc)sc.scrollLeft=sc.scrollWidth}
 function barChart(el,pts,unit,color){if(!pts.length){el.innerHTML='<p class="note">עוד אין נתונים.</p>';return}
@@ -225,21 +226,22 @@ function barChart(el,pts,unit,color){if(!pts.length){el.innerHTML='<p class="not
 function weekStart(k){const d=U(k);d.setUTCDate(d.getUTCDate()-d.getUTCDay());return d.toISOString().slice(0,10)}
 
 /* ---------- overview ---------- */
-function calc(){const g=D.config.goalMl,keys=allKeys(),t=todayKey(),vals=keys.map(k=>({k,ml:dayInfo(k).ml})),total=vals.reduce((a,v)=>a+v.ml,0);
+function calc(){const g=D.config.goalMl,keys=allKeys(),t=todayKey(),vals=keys.map(k=>{const d=dayInfo(k);return{k,ml:d.ml,sick:d.sick}}),total=vals.reduce((a,v)=>a+v.ml,0);
+  const tracked=vals.filter(v=>!v.sick);
   const best=vals.reduce((a,v)=>v.ml>a.ml?v:a,{k:null,ml:0});
-  let streak=0,i=vals.length-1;if(vals[i]&&vals[i].ml<g)i--;for(;i>=0&&vals[i].ml>=g;i--)streak++;
-  let bestStreak=0,cur=0;vals.forEach(v=>{if(v.ml>=g){cur++;bestStreak=Math.max(bestStreak,cur)}else cur=0});
-  const goalDays=vals.filter(v=>v.ml>=g).length,tm=dayInfo(t).ml,prevBest=vals.slice(0,-1).reduce((a,v)=>Math.max(a,v.ml),0);
-  return{vals,total,best,streak,bestStreak,goalDays,tm,prevBest,keys,t,g}}
+  let streak=0,i=tracked.length-1;if(tracked[i]&&tracked[i].ml<g)i--;for(;i>=0&&tracked[i].ml>=g;i--)streak++;
+  let bestStreak=0,cur=0;tracked.forEach(v=>{if(v.ml>=g){cur++;bestStreak=Math.max(bestStreak,cur)}else cur=0});
+  const goalDays=tracked.filter(v=>v.ml>=g).length,tm=dayInfo(t).ml,prevBest=vals.slice(0,-1).reduce((a,v)=>Math.max(a,v.ml),0);
+  return{vals,tracked,total,best,streak,bestStreak,goalDays,tm,prevBest,keys,t,g,sickCount:vals.length-tracked.length}}
 function renderOverview(c){
-  const n=c.keys.length,avg=n?c.total/n:0,W=(D.weights||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+  const n=c.tracked.length,avg=n?c.total/n:0,sk=c.vals.filter(v=>v.sick),W=(D.weights||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
   let wk='-',wl='משקל';if(W.length){const f=W[0],l=W[W.length-1];if(W.length>1){const d=+(l.kg-f.kg).toFixed(1);wk=(d>0?'+':'')+d+' ק"ג';wl='שינוי משקל מההתחלה'}else{wk=l.kg+' ק"ג';wl='משקל התחלה'}}
-  $('kpis').innerHTML=[[fmt(avg),'ממוצע מים ליום (מ"ל)'],[c.goalDays+' מתוך '+n,'ימים שעמדתי ביעד'],[c.streak,'ימים ברצף ביעד'],[wk,wl]].map(x=>`<div class="stat"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');
+  $('kpis').innerHTML=[[fmt(avg),'ממוצע מים ליום (מ"ל)'],[c.goalDays+' מתוך '+n,'ימים שעמדתי ביעד'],[c.streak,'ימים ברצף ביעד'],[wk,wl]].map(x=>`<div class="stat"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')+(sk.length?`<div class="note" style="grid-column:1/-1">${sk.length} ימי מחלה (${heDay(sk[0].k)}–${heDay(sk[sk.length-1].k)}) לא נספרים בממוצע, ביעד היומי וברצף.</div>`:'');
   const infos=c.keys.map(dayInfo),anyIn=infos.some(d=>d.kin!=null),anyBurn=infos.some(d=>d.burn);
   groupChart($('calChart'),infos.map(d=>({k:d.k,a:d.kin,b:d.sick?null:d.burn,sick:d.sick})));
   $('calNote').innerHTML=(anyIn?'':'<div class="hint">קלוריות אכילה עדיין לא נרשמו, אז אין עמודות כתומות. הן יתמלאו כשתתחיל לעקוב אחרי אוכל (בשבוע הבא). אני לא מנחש קלוריות של ארוחות.</div>')+(anyBurn?'<p class="note">שריפה: הערכה אמצעית של האימונים, הקו הדק הוא הטווח. גרף עם עמודה אחת בכל יום. לחיצה על עמודה פותחת את היום.</p>':'');
   waterChart($('waterChart'),c.keys);renderHabits(c);renderEnergyOv(c);
-  $('allDays').innerHTML=`<table class="t"><tr><th>יום</th><th>מים</th><th>אכילה</th><th>שריפה</th><th>אימון</th></tr>${infos.slice().reverse().map(d=>`<tr class="row${d.sick?' sick-row':''}" data-k="${d.k}"><td>${heDay(d.k)}${d.k===c.t?'<span class="tag">היום</span>':''}</td><td>${fmt(d.ml)}</td><td class="${d.kin==null?'dim':''}">${d.sick?'<span class="sick-tag">יום מחלה</span>':d.kin==null?(d.meals.length?'ללא קק"ל':'-'):fmt(d.kin)}</td><td class="${d.burn?'':'dim'}">${d.burn&&!d.sick?fmt(d.burn.mid):'-'}</td><td class="${d.min?'':'dim'}">${d.min?d.min+' דק\'':'-'}</td></tr>`).join('')}</table>`}
+  $('allDays').innerHTML=`<table class="t"><tr><th>יום</th><th>מים</th><th>אכילה</th><th>שריפה</th><th>אימון</th></tr>${infos.slice().reverse().map(d=>`<tr class="row${d.sick?' sick-row':''}" data-k="${d.k}"><td>${heDay(d.k)}${d.k===c.t?'<span class="tag">היום</span>':''}</td><td class="${d.sick?'dim':''}">${d.sick?'-':fmt(d.ml)}</td><td class="${d.kin==null?'dim':''}">${d.sick?'<span class="sick-tag">יום מחלה</span>':d.kin==null?(d.meals.length?'ללא קק"ל':'-'):fmt(d.kin)}</td><td class="${d.burn?'':'dim'}">${d.burn&&!d.sick?fmt(d.burn.mid):'-'}</td><td class="${d.min?'':'dim'}">${d.min?d.min+' דק\'':'-'}</td></tr>`).join('')}</table>`}
 
 /* ---------- habits (week 2) ---------- */
 function habOf(k){const h=((D.habits||{}).days||{})[k];return h||null}
@@ -297,7 +299,7 @@ function renderDay(c){
   if(d.ml>=s)chips.push(['🥇 יעד בונוס','gold']);else if(d.ml>=g)chips.push(['🎯 היעד היומי הושג','']);
   if(d.ml>0&&d.ml===best)chips.push(['👑 שיא מים','gold']);
   const hasAny=d.sick||d.ent.length||d.meals.length||d.wos.length||habOf(k);
-  let h=d.sick?'<div class="card sick-banner"><h2>יום מחלה</h2><p>לא נספרו קלוריות ביום הזה.</p></div>':'';
+  let h=d.sick?'<div class="card sick-banner"><h2>יום מחלה</h2><p>לא נספרו קלוריות ומים ביום הזה.</p></div>':'';
   h+=`<div class="card hero"><div class="bottle" id="bottle"><svg viewBox="0 0 150 240"><defs><clipPath id="clip"><path d="M55 10h40v28c0 12 30 22 30 50v128c0 12-8 20-20 20H45c-12 0-20-8-20-20V88c0-28 30-38 30-50z"/></clipPath><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3f7"/><stop offset="1" stop-color="#1565c0"/></linearGradient></defs><g clip-path="url(#clip)"><rect width="150" height="240" fill="#e8f5fe"/><g id="water" style="transform:translateY(${215-Math.min(1,d.ml/s)*200}px);transition:transform 1s"><path d="M-150 0 q37 -12 75 0 t75 0 t75 0 t75 0 V260 H-150z" fill="url(#wg)"><animateTransform attributeName="transform" type="translate" from="0 0" to="150 0" dur="3s" repeatCount="indefinite"/></path></g></g><path d="M55 10h40v28c0 12 30 22 30 50v128c0 12-8 20-20 20H45c-12 0-20-8-20-20V88c0-28 30-38 30-50z" fill="none" stroke="#0d47a1" stroke-width="4"/><rect x="58" y="0" width="34" height="12" rx="4" fill="#0d47a1"/></svg></div>
    <div class="note">לחצו על הבקבוק 😉</div><div class="big">${fmt(d.ml)} <small style="font-size:18px">מ"ל</small></div>
    <div class="sub">${d.ml>=g?'היעד היומי הושג':'חסרים '+fmt(g-d.ml)+' מ"ל ליעד של '+fmt(g)+' מ"ל'}</div>

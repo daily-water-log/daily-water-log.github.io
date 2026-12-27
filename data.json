@@ -650,6 +650,50 @@
     "2026-12-17": {
       "entries": [],
       "sick": true
+    },
+    "2026-12-18": {
+      "entries": [],
+      "sick": true
+    },
+    "2026-12-19": {
+      "entries": [],
+      "sick": true
+    },
+    "2026-12-20": {
+      "entries": [],
+      "sick": true
+    },
+    "2026-12-21": {
+      "entries": [],
+      "sick": true
+    },
+    "2026-12-22": {
+      "entries": [],
+      "sick": true
+    },
+    "2026-12-23": {
+      "entries": [],
+      "sick": true
+    },
+    "2026-12-24": {
+      "entries": [],
+      "sick": true
+    },
+    "2026-12-25": {
+      "entries": [],
+      "sick": true
+    },
+    "2026-12-26": {
+      "entries": [],
+      "sick": true
+    },
+    "2026-12-27": {
+      "entries": [
+        {
+          "ml": 750,
+          "note": "בקבוק מים 750 מ״ל, הבוקר. לא נמסרה שעה מדויקת."
+        }
+      ]
     }
   },
   "weights": [
