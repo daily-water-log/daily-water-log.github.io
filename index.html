@@ -46,6 +46,10 @@ nav button.on{color:var(--blue);background:var(--sky)}
 .log{list-style:none;margin:0;padding:0}
 .log li{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px dashed #d3e6f7;font-size:15px}
 .log li:last-child{border:0}
+.rules{list-style:none;margin:0;padding:0}
+.rules li{padding:8px 2px;border-bottom:1px dashed #d3e6f7;font-size:14.5px;line-height:1.55}
+.rules li:last-child{border:0}
+.rules b{color:var(--deep)}
 .trophies{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tr{border-radius:18px;padding:12px 8px;text-align:center;background:#f1f5f9;filter:grayscale(1);opacity:.55}
 .tr.got{background:linear-gradient(160deg,#fff8e1,#ffecb3);filter:none;opacity:1;box-shadow:0 4px 14px rgba(255,179,0,.35)}
@@ -131,6 +135,20 @@ table.t tr.row:active{background:var(--sky)}
       <div id="calChart"></div><div id="calNote"></div></div>
     <div class="card"><h2>מים ליום</h2><div id="waterChart"></div><p class="note">הקו הכחול הוא היעד היומי והקו הזהוב יעד הבונוס. לחיצה על עמודה פותחת את היום. אדום: מתחת ליעד היומי. צהוב: בין היעד ליעד הבונוס. ירוק: מעל יעד הבונוס. אפור: יום מחלה, לא נספר במים.</p></div>
     <div class="card" id="habCard" style="display:none"><h2>🥗 הרגלים יומיים</h2><div id="habChart"></div><div id="habNote"></div></div>
+    <div class="card" id="rulesCard"><h2>📋 כללי השבוע</h2>
+      <ul class="rules">
+        <li><b>שומן:</b> עד 2 מנות ביום. מנה = כף שמן או טחינה, חצי אבוקדו, 15 זיתים, או 2 פרוסות קטנות של לחם טחינה. בארוחה שיש בה בשר, דג או גבינה שמנה לא מוסיפים מנת שומן.</li>
+        <li><b>בלי:</b> אגוזים, שקדים, בוטנים, גרעינים ומרגרינה, זמנית. מטוגן רק עם כף שמן, ועדיף תרסיס.</li>
+        <li><b>דבש:</b> 1 עד 2 כפיות ביום. <b>חלב במשקה:</b> עד 40 מ״ל ביום.</li>
+        <li><b>פרי:</b> מנה אחת ביום, בלי תמרים ופירות יבשים. תותים ופירות יער בלי הגבלה.</li>
+        <li><b>שתייה:</b> קולה זירו עד חצי ליטר ביום, ויין יבש כוסית ביום.</li>
+        <li><b>פחמימות:</b> קטניות, כוסמת וקינואה בשפע; שיבולת שועל עבה עד 4 כפות ביום.</li>
+        <li><b>שישה ימים בשבוע:</b> בלי מאכלים טחונים, סוכר וקמחים.</li>
+        <li><b>ההרגלים לא משתנים:</b> 2 כוסות מים לפני כל אכילה, בתוך 2 עד 4 ליטר ביום, וחצי מהארוחה ירקות מנקים בשתי הארוחות הגדולות.</li>
+        <li><b>סטייה מהכללים:</b> פעם אחת בשבוע, אין פירות ביום הפינוק. פעמיים ומעלה, יום הפינוק נדחה לשבוע הבא.</li>
+      </ul>
+      <p class="note">נוסח שלי לפי עמוד השבוע שקיבלתי, לא העתקה של חומרי התוכנית.</p>
+    </div>
     <div class="card" id="enCard" style="display:none"><h2>⚡ אכילה מול הוצאה משוערת</h2><div id="enBody"></div></div>
     <div class="card"><h2>כל הימים</h2><div id="allDays"></div><p class="note">לחיצה על שורה פותחת את היום.</p></div>
   </section>
