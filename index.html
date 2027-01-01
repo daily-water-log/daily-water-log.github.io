@@ -175,7 +175,7 @@ table.t tr.row:active{background:var(--sky)}
 
   <section class="tab" id="t-w">
     <div class="card"><h2>⚖️ משקל</h2><div class="stats" id="wstats"></div></div>
-    <div class="card"><h2>גרף משקל</h2><div id="wchart"></div><p class="note">שקילות חדשות יתווספו כאן כשאעדכן.</p></div>
+    <div class="card"><h2>גרף משקל</h2><div id="wchart"></div><p class="note">הציר האופקי לפי התאריך עצמו, כך שהמרחק בין נקודות מראה את הפרש הזמן ביניהן ולא מספר שקילות. שקילות חדשות יתווספו כאן כשאעדכן.</p></div>
     <div class="card"><h2>שקילות</h2><ul class="log" id="wlog"></ul></div>
   </section>
 
@@ -350,9 +350,15 @@ function renderWeight(){
   const WT=(D.weights||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
   if(!WT.length)return;const f=WT[0],l=WT[WT.length-1],mn=Math.min(...WT.map(w=>w.kg)),d=+(l.kg-f.kg).toFixed(1);
   $('wstats').innerHTML=[[f.kg+' ק"ג','משקל התחלה'],[l.kg+' ק"ג','משקל אחרון'],[(d>0?'+':'')+d+' ק"ג','שינוי מההתחלה'],[mn+' ק"ג','המשקל הכי נמוך']].map(x=>`<div class="stat"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');
-  const lo=Math.floor(mn-2),hi=Math.ceil(Math.max(...WT.map(w=>w.kg))+2),w2=Math.max(320,WT.length*70),h2=180,px=i=>WT.length==1?w2/2:30+i*(w2-60)/(WT.length-1),py=k=>h2-(k-lo)/(hi-lo)*h2+10;
-  let sv=`<div style="overflow-x:auto"><svg width="${w2}" height="${h2+50}" viewBox="0 0 ${w2} ${h2+50}" direction="ltr"><polyline fill="none" stroke="#1e88e5" stroke-width="3" points="${WT.map((w,i)=>px(i)+','+py(w.kg)).join(' ')}"/>`;
-  WT.forEach((w,i)=>{sv+=`<circle cx="${px(i)}" cy="${py(w.kg)}" r="6" fill="#ffb300" stroke="#fff" stroke-width="2"/><text x="${px(i)}" y="${py(w.kg)-12}" text-anchor="middle" font-size="12" font-weight="700" fill="#16324f">${w.kg}</text><text x="${px(i)}" y="${h2+35}" text-anchor="middle" font-size="11" fill="#5f7a95">${heDay(w.date)}</text>`});
+  const lo=Math.floor(mn-2),hi=Math.ceil(Math.max(...WT.map(w=>w.kg))+2),h2=180;
+  const t0=Date.parse(f.date),spanDays=Math.max(1,(Date.parse(l.date)-t0)/864e5);
+  const w2=WT.length===1?320:Math.max(320,Math.min(900,Math.round(spanDays*8)+60));
+  const px=dt=>WT.length===1?w2/2:30+((Date.parse(dt)-t0)/864e5)*(w2-60)/spanDays,py=k=>h2-(k-lo)/(hi-lo)*h2+10;
+  let sv=`<div style="overflow-x:auto"><svg width="${w2}" height="${h2+50}" viewBox="0 0 ${w2} ${h2+50}" direction="ltr"><polyline fill="none" stroke="#1e88e5" stroke-width="3" points="${WT.map(w=>px(w.date)+','+py(w.kg)).join(' ')}"/>`;
+  let lastDateX=-1e9,lastValX=-1e9;
+  WT.forEach((w,i)=>{const x=px(w.date),showDate=(i===0||i===WT.length-1||x-lastDateX>=46),showVal=(i===0||i===WT.length-1||x-lastValX>=34);
+    if(showDate)lastDateX=x;if(showVal)lastValX=x;
+    sv+=`<circle cx="${x}" cy="${py(w.kg)}" r="6" fill="#ffb300" stroke="#fff" stroke-width="2"/>${showVal?`<text x="${x}" y="${py(w.kg)-12}" text-anchor="middle" font-size="12" font-weight="700" fill="#16324f">${w.kg}</text>`:''}${showDate?`<text x="${x}" y="${h2+35}" text-anchor="middle" font-size="11" fill="#5f7a95">${heDay(w.date)}</text>`:''}`});
   $('wchart').innerHTML=sv+'</svg></div>';
   $('wlog').innerHTML=WT.slice().reverse().map(w=>`<li><span>${heDay(w.date)} ${w.note||''}</span><b>${w.kg} ק"ג</b></li>`).join('')}
 function trophyList(c){const D2=D.config,anyDay=f=>c.keys.some(f);
